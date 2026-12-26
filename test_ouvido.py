@@ -4,9 +4,6 @@ import json
 import os
 import threading
 import unittest
-import urllib.error
-import urllib.request
-from http.server import ThreadingHTTPServer
 from unittest import mock
 
 import ouvido
@@ -111,25 +108,6 @@ class PlanoB(unittest.TestCase):
         ]}}) + ")\n"
         self.assertEqual([m["link"] for m in ouvido.ler_letras(texto)],
                          ["https://www.letras.mus.br/john-lennon/90/"])
-
-
-class Servidor(unittest.TestCase):
-    def test_recusa_outros_sites(self):
-        servidor = ThreadingHTTPServer(("127.0.0.1", 0), ouvido.Pagina)
-        threading.Thread(target=servidor.serve_forever, daemon=True).start()
-        url = f"http://127.0.0.1:{servidor.server_address[1]}"
-        try:
-            for cabecalhos, metodo in (({}, "POST"), ({"X-Ouvido": "1", "Host": "mal.example"}, "POST"),
-                                       ({"Host": "mal.example"}, "GET")):
-                pedido = urllib.request.Request(url + "/api/identificar", method=metodo, headers=cabecalhos)
-                with self.assertRaises(urllib.error.HTTPError) as erro:
-                    urllib.request.urlopen(pedido, timeout=5)
-                self.assertEqual(erro.exception.code, 403)
-            with urllib.request.urlopen(url + "/?t=123", timeout=5) as r:
-                self.assertIn(b"Ouvido", r.read())
-        finally:
-            servidor.shutdown()
-            servidor.server_close()
 
 
 if __name__ == "__main__":

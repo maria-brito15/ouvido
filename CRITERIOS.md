@@ -30,3 +30,11 @@ Estado atual: não existe software; o Shazam (shazamio) instala no Python 3.15 e
 - AC-014: a página baixa um executável (não um zip) para Windows e para Linux, sempre da última versão.
 - AC-015: o executável abre sem Python instalado e consegue falar com o Shazam.
 - AC-016: a página tem visual de site de produto, feita com HTML, CSS e JS puros, e funciona em tela estreita.
+
+## Aplicativo de desktop (substitui a interface em localhost; AC-007 e AC-013 do app deixam de valer)
+
+- AC-017: o app é instalável no Windows e no Linux e aparece no menu de aplicativos.
+- AC-018: abre em janela própria, sem servidor localhost nem navegador.
+- AC-019: fechar a janela mantém o app em segundo plano; "Sair" encerra.
+- AC-020: a interface lembra um player de música e todo controle tem função.
+- AC-021: há tema rosa claro e escuro, e a escolha é lembrada.

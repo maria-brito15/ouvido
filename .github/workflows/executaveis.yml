@@ -1,27 +1,20 @@
-name: Executáveis
+name: Instaladores
 
 on:
   push:
     branches: [main]
-    paths: [ouvido.py, index.html, requirements.txt, ferramentas/**, .github/workflows/executaveis.yml]
+    paths: [ouvido.py, app.py, requirements.txt, recursos/**, empacotar/**, ferramentas/**, .github/workflows/executaveis.yml]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  QT_QPA_PLATFORM: offscreen
+
 jobs:
-  montar:
-    strategy:
-      matrix:
-        include:
-          - os: windows-latest
-            arquivo: Ouvido.exe
-          - os: ubuntu-22.04
-            arquivo: ouvido-linux
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: bash
+  windows:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,21 +22,43 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements.txt pyinstaller certifi
       - run: python -m unittest
-      - name: Monta o executável
+      - run: pyinstaller --windowed --name Ouvido --icon recursos/ouvido.ico --add-data "recursos;recursos" --runtime-hook ferramentas/certificados.py --hidden-import certifi --collect-data certifi app.py
+      - run: choco install innosetup -y --no-progress
+      - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DVersao=1.0.${{ github.run_number }} empacotar\windows.iss'
+      - name: Instala e confere
+        shell: pwsh
         run: |
-          sep=":"; [ "$RUNNER_OS" = "Windows" ] && sep=";"
-          nome="${{ matrix.arquivo }}"
-          pyinstaller --onefile --name "${nome%.exe}" --add-data "index.html${sep}." \
-            --runtime-hook ferramentas/certificados.py --hidden-import certifi --collect-data certifi ouvido.py
-      - name: Confere o executável
-        run: ./dist/${{ matrix.arquivo }} --autoteste
+          Start-Process saida\Ouvido-Instalar.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+          $p = Start-Process "$env:LOCALAPPDATA\Programs\Ouvido\Ouvido.exe" -ArgumentList '--autoteste' -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); exit 1 }
+          exit $p.ExitCode
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.arquivo }}
-          path: dist/${{ matrix.arquivo }}
+          name: windows
+          path: saida/*
+
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y rpm ruby libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0 libxcb-image0 libxcb-render-util0 libwayland-client0 libwayland-cursor0 libwayland-egl1 libdbus-1-3 libfontconfig1 pulseaudio-utils
+      - run: sudo gem install fpm --no-document
+      - run: pip install -r requirements.txt pyinstaller certifi
+      - run: python -m unittest
+      - run: pyinstaller --windowed --name ouvido --add-data "recursos:recursos" --runtime-hook ferramentas/certificados.py --hidden-import certifi --collect-data certifi app.py
+      - run: empacotar/linux.sh "1.0.${{ github.run_number }}"
+      - name: Instala e confere
+        run: sudo apt-get install -y ./saida/ouvido.deb && timeout 90 ouvido --autoteste
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: saida/*
 
   publicar:
-    needs: montar
+    needs: [windows, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -53,9 +68,9 @@ jobs:
           path: saida
           merge-multiple: true
       - run: >
-          gh release create "v${{ github.run_number }}" saida/*
+          gh release create "v1.0.${{ github.run_number }}" saida/*
           --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest
-          --title "Ouvido v${{ github.run_number }}"
-          --notes "Executáveis para Windows e Linux."
+          --title "Ouvido 1.0.${{ github.run_number }}"
+          --notes "Instalador para Windows e pacotes .rpm e .deb para Linux."
         env:
           GH_TOKEN: ${{ github.token }}

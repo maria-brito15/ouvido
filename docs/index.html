@@ -35,13 +35,14 @@
       <h1>Descubra qual música está tocando no seu PC</h1>
       <p class="resumo">O Ouvido escuta a saída de som do computador, sem usar o microfone, e mostra o nome da faixa. Funciona com jogos, vídeos e players.</p>
       <div class="acoes">
-        <a class="botao principal" data-so="windows" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido.exe">Baixar para Windows</a>
-        <a class="botao" data-so="linux" href="https://github.com/maria-brito15/ouvido/releases/latest/download/ouvido-linux">Baixar para Linux</a>
+        <a class="botao principal" data-so="windows" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido-Instalar.exe">Instalar no Windows</a>
+        <a class="botao" data-so="linux" href="https://github.com/maria-brito15/ouvido/releases/latest/download/ouvido.rpm">Linux (.rpm)</a>
+        <a class="botao" href="https://github.com/maria-brito15/ouvido/releases/latest/download/ouvido.deb">Linux (.deb)</a>
       </div>
       <p class="nota">Gratuito e de código aberto. Sempre a versão mais recente.</p>
     </div>
     <figure class="janela">
-      <img src="tela.png" width="760" height="1040" alt="Tela do Ouvido com uma música identificada">
+      <img src="tela.png" width="380" height="720" alt="Ouvido em forma de player de música, no tema rosa">
     </figure>
   </section>
 
@@ -49,6 +50,7 @@
     <div class="caixa">
       <h2>Recursos</h2>
       <div class="grade">
+        <article><h3>Fica em segundo plano</h3><p>Fechar a janela deixa o app na bandeja do sistema, pronto para ouvir.</p></article>
         <article><h3>Sem microfone</h3><p>Capta direto o que sai no dispositivo de som padrão, sem ruído do ambiente.</p></article>
         <article><h3>Modo jogo</h3><p>Escuta em ciclos e avisa quando a música muda. Feito para conhecer a trilha de cada área no Genshin Impact.</p></article>
         <article><h3>Plano B com IA</h3><p>Opcional: quando o Shazam não reconhece, o Gemini dá um palpite, marcado como tal.</p></article>
@@ -62,24 +64,21 @@
       <article>
         <h3>Windows</h3>
         <ol>
-          <li>Baixe o <code>Ouvido.exe</code> e abra.</li>
-          <li>O app ainda não é assinado. Se aparecer o aviso do SmartScreen, clique em <b>Mais informações</b> e <b>Executar assim mesmo</b>.</li>
-          <li>Uma janela preta fica aberta enquanto o app roda. Feche para sair.</li>
+          <li>Baixe e abra o <code>Ouvido-Instalar.exe</code>.</li>
+          <li>O instalador não é assinado. Se o SmartScreen avisar, clique em <b>Mais informações</b> e <b>Executar assim mesmo</b>.</li>
+          <li>Abra o Ouvido pelo menu Iniciar.</li>
         </ol>
       </article>
       <article>
         <h3>Linux</h3>
-        <ol>
-          <li>Baixe o <code>ouvido-linux</code>.</li>
-          <li>Dê permissão de execução e abra:</li>
-        </ol>
-        <pre><code>chmod +x ouvido-linux
-./ouvido-linux</code></pre>
-        <p>Precisa de PipeWire ou PulseAudio e do comando <code>parec</code>.</p>
+        <p>Fedora e similares usam o <code>.rpm</code>; Ubuntu, Mint e Debian, o <code>.deb</code>.</p>
+        <pre><code>sudo dnf install ./ouvido.rpm
+sudo apt install ./ouvido.deb</code></pre>
+        <p>Depois, abra o Ouvido pelo menu de aplicativos. No GNOME, o ícone na bandeja precisa da extensão AppIndicator.</p>
       </article>
     </div>
     <h2>Privacidade</h2>
-    <p>O app capta tudo que o PC toca, inclusive chamadas. O Shazam recebe uma impressão sonora. Com a IA ligada, o Google recebe o áudio. Para ligá-la, crie um arquivo <code>.env</code> ao lado do executável com <code>GEMINI_API_KEY=sua-chave</code>.</p>
+    <p>O app capta tudo que o PC toca, inclusive chamadas. O Shazam recebe uma impressão sonora. Com a IA ligada, o Google recebe o áudio. Para ligá-la, use o botão <b>Chave da IA</b> no aplicativo.</p>
   </section>
 </main>
 <footer>

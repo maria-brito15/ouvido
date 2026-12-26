@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ouvido: identifica a música que está saindo do PC."""
+"""Núcleo do Ouvido: captura o som do PC e identifica a música."""
 
 import array
 import asyncio
@@ -15,8 +15,6 @@ import time
 import urllib.parse
 import urllib.request
 import wave
-import webbrowser
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from shazamio import Shazam
@@ -28,7 +26,6 @@ TAXA = 16000
 ETAPAS = (6, 11, 18, 27, 36)  # segundos gravados antes de cada tentativa
 JANELA = 12
 PICO_SILENCIO = 60  # amostras de 16 bits
-PORTA = int(os.environ.get("OUVIDO_PORTA", "8765"))
 CAPTURA = [
     "parec", "--device=@DEFAULT_MONITOR@", "--format=s16le",
     f"--rate={TAXA}", "--channels=1",
@@ -64,13 +61,17 @@ def para_wav(pcm, taxa=TAXA):
     return saida.getvalue()
 
 
-def baixar_json(url, dados=None, cabecalhos=None, prazo=60):
+def baixar(url, dados=None, cabecalhos=None, prazo=60):
     pedido = urllib.request.Request(
         url, data=dados,
         headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Ouvido/1.0", **(cabecalhos or {})},
     )
     with urllib.request.urlopen(pedido, timeout=prazo) as resposta:
-        return resposta.read().decode("utf-8")
+        return resposta.read()
+
+
+def baixar_json(url, **opcoes):
+    return baixar(url, **opcoes).decode("utf-8")
 
 
 def link_seguro(url):
@@ -191,6 +192,7 @@ class CapturaLinux:
         self.processo = subprocess.Popen(CAPTURA, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         # se o parec travar sem entregar áudio, encerra para a leitura não ficar presa
         self.vigia = threading.Timer(ETAPAS[-1] + 120, self.processo.kill)
+        self.vigia.daemon = True  # não segura o app aberto ao sair
         self.vigia.start()
 
     def ler(self, tamanho):
@@ -298,99 +300,3 @@ def identificar(usar_ia=True):
     if falha and resultado["status"] == "nao_encontrado":
         return {"status": "erro", "mensagem": "Não consegui falar com o Shazam. Confira a internet."}
     return resultado
-
-
-OCUPADO = threading.Lock()
-
-
-class Servidor(ThreadingHTTPServer):
-    # no Windows, reutilizar o endereço deixaria abrir duas cópias na mesma porta
-    allow_reuse_address = sys.platform != "win32"
-
-
-class Pagina(BaseHTTPRequestHandler):
-    def responder(self, codigo, corpo, tipo="application/json; charset=utf-8"):
-        dados = corpo if isinstance(corpo, bytes) else json.dumps(corpo).encode()
-        self.send_response(codigo)
-        self.send_header("Content-Type", tipo)
-        self.send_header("Content-Length", str(len(dados)))
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("X-Frame-Options", "DENY")
-        self.end_headers()
-        self.wfile.write(dados)
-
-    def host_local(self):
-        porta = self.server.server_address[1]
-        return self.headers.get("Host") in (f"127.0.0.1:{porta}", f"localhost:{porta}")
-
-    def do_GET(self):
-        if not self.host_local():
-            return self.responder(403, {"mensagem": "recusado"})
-        if urllib.parse.urlsplit(self.path).path == "/":
-            return self.responder(200, (PASTA / "index.html").read_bytes(), "text/html; charset=utf-8")
-        if self.path == "/api/estado":
-            return self.responder(200, {"ia": bool(os.environ.get("GEMINI_API_KEY"))})
-        self.responder(404, {"mensagem": "não existe"})
-
-    def do_POST(self):
-        # o cabeçalho próprio impede que outro site mande o app escutar
-        if not self.host_local() or self.headers.get("X-Ouvido") != "1":
-            return self.responder(403, {"mensagem": "recusado"})
-        if self.path not in ("/api/identificar", "/api/identificar?ia=0"):
-            return self.responder(404, {"mensagem": "não existe"})
-        if not OCUPADO.acquire(blocking=False):
-            return self.responder(409, {"status": "erro", "mensagem": "Já estou escutando."})
-        try:
-            resultado = identificar(usar_ia="?" not in self.path)
-        except Exception as erro:
-            logging.warning("falha: %r", erro)
-            resultado = {"status": "erro", "mensagem": str(erro)}
-        finally:
-            OCUPADO.release()
-        self.responder(200, resultado)
-
-    def log_message(self, *args):
-        pass
-
-
-def main():
-    if sys.stdout and hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # títulos em japonês no Windows
-    if CONGELADO and sys.platform != "win32":
-        # o PyInstaller muda LD_LIBRARY_PATH; devolve o original para o parec e o navegador
-        original = os.environ.pop("LD_LIBRARY_PATH_ORIG", None)
-        os.environ.pop("LD_LIBRARY_PATH", None)
-        if original:
-            os.environ["LD_LIBRARY_PATH"] = original
-    carregar_env()
-    carregar_env(Path.home() / "ouvido.env")
-    logging.basicConfig(format="%(message)s")
-    for ruidoso in ("asyncio", "aiohttp_retry"):
-        logging.getLogger(ruidoso).setLevel(logging.CRITICAL)
-    if "--autoteste" in sys.argv:  # usado para conferir o executável depois de montado
-        asyncio.run(shazam(para_wav(os.urandom(JANELA * TAXA * 2))))
-        print("autoteste ok")
-        return
-    if "--terminal" in sys.argv:
-        print(json.dumps(identificar(), ensure_ascii=False, indent=2))
-        return
-    endereco = f"http://127.0.0.1:{PORTA}"
-    pagina = f"{endereco}/?t={int(time.time())}"  # força o navegador a recarregar
-    try:
-        servidor = Servidor(("127.0.0.1", PORTA), Pagina)
-    except OSError:
-        print(f"A porta {PORTA} está em uso. O Ouvido já está aberto? {endereco}")
-        webbrowser.open(pagina)
-        return
-    print(f"Ouvido em {endereco} (Ctrl+C para sair)")
-    if "--sem-navegador" not in sys.argv:
-        webbrowser.open(pagina)
-    try:
-        servidor.serve_forever()
-    except KeyboardInterrupt:
-        pass
-
-
-if __name__ == "__main__":
-    main()

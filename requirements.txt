@@ -1,2 +1,3 @@
 shazamio==0.9.0
+PySide6-Essentials==6.12.1
 PyAudioWPatch==0.2.12.9; sys_platform == "win32"

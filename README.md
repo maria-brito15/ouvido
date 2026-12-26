@@ -4,14 +4,15 @@
 
 **[Baixar](https://maria-brito15.github.io/ouvido/)**
 
-Um "Shazam" para o PC: identifica a música que está saindo do computador (navegador, player, jogo, vídeo), sem usar o microfone.
+Aplicativo de desktop, em forma de player de música, que identifica o que está tocando no computador sem usar o microfone.
 
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![Qt](https://img.shields.io/badge/Qt-PySide6-41CD52?logo=qt&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-WASAPI-0078D4)
 ![Linux](https://img.shields.io/badge/Linux-PipeWire%20%7C%20PulseAudio-FCC624?logo=linux&logoColor=black)
 ![Gemini](https://img.shields.io/badge/IA-Gemini-8E75B2?logo=googlegemini&logoColor=white)
 
-![Tela do Ouvido mostrando uma música identificada](docs/tela.png)
+![Tela do Ouvido](docs/tela.png)
 
 ## Sumário
 
@@ -25,95 +26,71 @@ Um "Shazam" para o PC: identifica a música que está saindo do computador (nave
 
 ## Funcionalidades
 
-- Escuta a saída de som padrão, de qualquer programa
-- Reconhece a faixa pelo Shazam, com álbum, capa e link
-- Plano B opcional: o Gemini ouve o trecho e o letras.mus.br é consultado (marcado como palpite)
-- Avisa quando não há nada tocando, sem consultar serviços externos
-- Histórico da sessão
-- Modo jogo: escuta sozinho e notifica quando a música muda (pensado para descobrir a música de cada área no Genshin Impact)
-- Interface no navegador ou só no terminal
+- Player com disco que gira, capa, barra de tempo e playlist da sessão
+- Tema rosa em modo claro e escuro
+- Fica na bandeja do sistema ao fechar a janela
+- Modo jogo: escuta em ciclos e notifica quando a música muda
+- Plano B opcional: o Gemini dá um palpite e o letras.mus.br é consultado
+- Uma cópia só: abrir de novo mostra a janela
 
 ## Tecnologias
 
 | Camada | Escolha |
 |---|---|
-| Linguagem | Python 3 (servidor HTTP da biblioteca padrão) |
+| Linguagem | Python 3 |
+| Interface | Qt (PySide6) |
 | Captura de áudio | `parec` no Linux, WASAPI loopback (`PyAudioWPatch`) no Windows |
 | Reconhecimento | `shazamio` (API não oficial do Shazam) |
 | IA | Gemini, via REST |
 | Web scraping | índice de busca do letras.mus.br |
-| Interface | HTML, CSS e JavaScript puros |
-| Testes | `unittest` |
+| Empacotamento | PyInstaller, Inno Setup, fpm |
+| Testes | `unittest` e GitHub Actions |
 
 ## Como executar
 
-### Executável
-
-Baixe pela [página](https://maria-brito15.github.io/ouvido/) o `Ouvido.exe` (Windows) ou o `ouvido-linux`. No Linux, rode `chmod +x ouvido-linux` antes. O `.env` fica ao lado do executável.
+Instale pela [página de download](https://maria-brito15.github.io/ouvido/): `Ouvido-Instalar.exe` no Windows, `ouvido.rpm` ou `ouvido.deb` no Linux.
 
 A partir do código-fonte:
-
-### Windows
-
-1. Instale o [Python](https://www.python.org/downloads/) 3.11 ou mais novo.
-2. Baixe o projeto e extraia.
-3. Dê dois cliques em `abrir.bat`.
-
-### Linux
-
-Precisa de PipeWire ou PulseAudio, `parec` e Python 3.
 
 ```bash
 git clone https://github.com/maria-brito15/ouvido.git
 cd ouvido
-./abrir.sh              # cria o ambiente na primeira vez e abre no navegador
-./abrir.sh --terminal   # só no terminal
-./instalar-atalho.sh    # cria o atalho no menu
-```
-
-Para ligar a IA (opcional), crie uma chave no [Google AI Studio](https://aistudio.google.com/apikey), copie `.env.exemplo` para `.env` e preencha `GEMINI_API_KEY`.
-
-Testes, depois de rodar o `./abrir.sh` uma vez:
-
-```bash
+./abrir.sh      # no Windows: abrir.bat
 .venv/bin/python -m unittest
 ```
+
+Para ligar a IA, crie uma chave no [Google AI Studio](https://aistudio.google.com/apikey) e cole no botão **Chave da IA**.
 
 ## Estrutura do projeto
 
 ```
-ouvido.py          captura, reconhecimento, plano B e servidor local
-index.html         interface
-test_ouvido.py     testes
-docs/              página de download (GitHub Pages)
-.github/workflows/ testes automáticos
-abrir.bat          abre no Windows
-abrir.sh           prepara o ambiente e abre o app
-instalar-atalho.sh atalho no menu de aplicativos
-CRITERIOS.md       critérios de aceite
+app.py          interface, bandeja e modo jogo
+ouvido.py       captura, reconhecimento e plano B
+test_*.py       testes
+empacotar/      instalador do Windows e pacotes do Linux
+docs/           página de download (GitHub Pages)
+CRITERIOS.md    critérios de aceite
 ```
 
 ## Decisões de implementação
 
+- **App nativo:** sem servidor local nem navegador.
+- **Qt:** uma biblioteca só para janela, bandeja e notificação nos dois sistemas.
+- **Texto puro:** nomes vindos da internet nunca são interpretados como HTML.
 - **Gemini como IA:** a API do Claude não aceita áudio como entrada.
-- **Interface no navegador:** dispensa instalar o Tkinter ou um framework de desktop.
-- **Tentativas progressivas:** consulta o Shazam aos 6, 11, 18, 27 e 36 segundos, para responder cedo quando dá.
-- **Servidor só local:** confere o cabeçalho `Host` e exige um cabeçalho próprio, para outros sites não mandarem o app escutar.
-- **Endereço com horário (`?t=`):** a página de download e o app abrem com um carimbo de tempo, para o navegador não mostrar uma versão antiga.
-- **Testes no GitHub Actions:** rodam em Windows e Linux a cada envio; a captura de som em si não é testada lá.
 - **Áudio só na memória:** nada é gravado em disco.
 
 ## Privacidade
 
-O som captado é **tudo** que sai do PC, inclusive chamadas. No modo jogo, ele escuta em ciclos e o áudio não vai para a IA. O Shazam recebe uma impressão sonora. Com a IA ligada, o Gemini recebe o áudio em si.
+O som captado é **tudo** que sai do PC, inclusive chamadas. O Shazam recebe uma impressão sonora. Com a IA ligada, o Gemini recebe o áudio. No modo jogo, o áudio não vai para a IA. A chave fica em um arquivo na pasta de configuração do usuário.
 
 ## Limitações
 
-- No Windows a captura ainda não foi testada em um PC com som.
-- Só escuta a saída de som padrão.
+- A captura no Windows ainda não foi testada em um PC com som.
+- No GNOME, o ícone na bandeja precisa da extensão AppIndicator.
+- Não atualiza sozinho: para atualizar, instale a versão nova.
+- O Gemini raramente sabe o nome de música instrumental.
 - Shazam e letras.mus.br podem mudar e quebrar sem aviso.
-- Música autoral, ao vivo, cover ou instrumental pode não ser identificada.
-- O Gemini raramente sabe o nome de música instrumental; quem acerta é o Shazam.
 
 ---
 

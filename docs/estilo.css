@@ -1,4 +1,4 @@
-:root { color-scheme: dark; --fundo: #0b0d12; --painel: #12151d; --borda: #232734; --texto: #e8eaf0; --suave: #9aa1b2; --destaque: #8b7cf6; }
+:root { color-scheme: dark; --fundo: #0b0d12; --painel: #12151d; --borda: #232734; --texto: #e8eaf0; --suave: #9aa1b2; --destaque: #f472b6; }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; }
 body { background: var(--fundo); color: var(--texto); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -21,13 +21,13 @@ h1 { margin-block: .6rem 1rem; font-size: clamp(2rem, 5vw, 3.2rem); line-height:
 .botao.principal { order: -1; background: var(--texto); border-color: var(--texto); color: var(--fundo); }
 .botao.principal:hover { background: #fff; }
 .nota { margin-top: 1rem; color: var(--suave); font-size: .85rem; }
-.janela { border: 1px solid var(--borda); border-radius: .8rem; overflow: hidden; background: var(--painel); box-shadow: 0 2rem 4rem #0008; }
-.janela img { display: block; width: 100%; height: 30rem; object-fit: cover; object-position: top; }
+.janela { max-width: 20rem; justify-self: center; border: 1px solid var(--borda); border-radius: .8rem; overflow: hidden; background: var(--painel); box-shadow: 0 2rem 4rem #0008; }
+.janela img { display: block; width: 100%; height: auto; }
 .faixa { border-block: 1px solid var(--borda); background: #0e1118; }
 .faixa .caixa, #instalar { padding-block: 4rem; }
 h2 { margin-bottom: 1.5rem; font-size: 1.6rem; letter-spacing: -.02em; }
 h3 { margin-bottom: .4rem; font-size: 1.05rem; }
-.grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 0; }
+.grade { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 0; }
 .grade.duas { grid-template-columns: repeat(2, 1fr); margin-bottom: 3rem; }
 article { min-width: 0; padding: 1.4rem; border: 1px solid var(--borda); border-radius: .8rem; background: var(--painel); }
 article p, article ol, #instalar > p { color: var(--suave); }

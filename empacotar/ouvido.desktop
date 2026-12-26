@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Ouvido
+Comment=Identifica a música que está tocando no PC
+Exec=/usr/bin/ouvido
+Icon=ouvido
+Terminal=false
+Categories=AudioVideo;Audio;
+StartupWMClass=ouvido
