@@ -95,6 +95,11 @@ class PlanoB(unittest.TestCase):
         self.assertEqual((r["status"], r["candidatos"][0]["titulo"]), ("palpite", "Imagine"))
 
     @mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k"})
+    def test_ia_responde_lista(self):
+        with mock.patch.object(ouvido, "perguntar_ia", return_value=[{"descricao": "x"}]):
+            self.assertEqual(ouvido.plano_b(b"")["status"], "palpite")
+
+    @mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k"})
     def test_ia_fora_do_ar(self):
         with mock.patch.object(ouvido, "perguntar_ia", side_effect=OSError("503")):
             self.assertEqual(ouvido.plano_b(b"")["status"], "erro")

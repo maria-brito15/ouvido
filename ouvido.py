@@ -154,6 +154,8 @@ def plano_b(wav):
                 "mensagem": "O Shazam não reconheceu. A IA está desligada (sem GEMINI_API_KEY)."}
     try:
         palpite = perguntar_ia(wav, chave)
+        if isinstance(palpite, list) and palpite:  # alguns modelos embrulham o JSON numa lista
+            palpite = palpite[0]
         if not isinstance(palpite, dict):
             raise ValueError("resposta fora do formato")
     except Exception as erro:
