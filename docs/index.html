@@ -27,7 +27,6 @@
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<div class="ceu" aria-hidden="true"></div>
 <header class="topo">
   <a class="marca" href="#"><svg class="estrela" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.2 10.8 10.8 7.2 12 0z"/></svg> Ouvido</a>
   <nav aria-label="Principal">
@@ -51,13 +50,14 @@
       <h1>Que música é essa que está <em>tocando</em>?</h1>
       <p class="resumo">O Ouvido é um pequeno player que escuta o som do seu computador e conta o nome da faixa. Feito para quem para no meio da aventura só para ouvir a trilha.</p>
       <div class="acoes">
+        <span class="outros">Outros sistemas:</span>
         <a class="botao" data-so="windows" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido-Instalar.exe">Windows</a>
         <a class="botao" data-so="mac" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido-mac-apple.dmg">macOS Apple Silicon</a>
         <a class="botao" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido-mac-intel.dmg">macOS Intel</a>
         <a class="botao" data-so="linux" href="https://github.com/maria-brito15/ouvido/releases/latest/download/ouvido.rpm">Linux .rpm</a>
         <a class="botao" href="https://github.com/maria-brito15/ouvido/releases/latest/download/ouvido.deb">Linux .deb</a>
       </div>
-      <p class="nota">Gratuito, de código aberto e sempre na versão mais recente.</p>
+      <p class="nota">Gratuito, com código público e sempre na versão mais recente.</p>
     </div>
     <figure class="moldura">
       <img class="so-claro" src="tela.png" width="380" height="720" alt="O player do Ouvido no modo claro">
@@ -66,7 +66,7 @@
   </section>
 
   <section id="como">
-    <header class="titulo"><svg class="estrela" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.2 10.8 10.8 7.2 12 0z"/></svg><h2>Como funciona</h2><p>Três passos, sem microfone</p></header>
+    <header class="titulo"><h2>Como funciona</h2><p>Três passos, sem microfone</p></header>
     <ol class="passos">
       <li class="painel"><span class="numero">1</span><h3>Escuta o PC</h3><p>Ele capta o que sai na sua caixa de som ou fone. O barulho do quarto não entra.</p></li>
       <li class="painel"><span class="numero">2</span><h3>Reconhece</h3><p>Faz uma impressão sonora e consulta o Shazam. Tenta várias vezes, por até uns 36 segundos de música.</p></li>
@@ -75,7 +75,7 @@
   </section>
 
   <section>
-    <header class="titulo"><svg class="estrela" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.2 10.8 10.8 7.2 12 0z"/></svg><h2>Companheiro de viagem</h2><p>O que ele faz enquanto você joga</p></header>
+    <header class="titulo"><h2>Recursos</h2><p>Pensado para ficar aberto enquanto você joga</p></header>
     <div class="grade">
       <article class="painel"><h3>Fica em segundo plano</h3><p>Fechar a janela não encerra: ele vai para a bandeja (no Mac, a barra de menus). Para sair, use <b>Sair</b> no ícone.</p></article>
       <article class="painel"><h3>Modo jogo</h3><p>O botão de setas em círculo faz ele escutar em ciclos e avisar quando a música muda. Ótimo para descobrir o tema de cada região do Genshin Impact.</p></article>
@@ -85,7 +85,7 @@
   </section>
 
   <section id="ia">
-    <header class="titulo"><svg class="estrela" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.2 10.8 10.8 7.2 12 0z"/></svg><h2>IA (opcional)</h2><p>O Ouvido funciona sem ela</p></header>
+    <header class="titulo"><h2>IA (opcional)</h2><p>O Ouvido funciona sem ela</p></header>
     <div class="painel dialogo">
       <p>Quem identifica as músicas é o <b>Shazam</b>, sem chave nem cadastro. A IA só entra quando o Shazam não reconhece: o <b>Gemini</b>, do Google, ouve o trecho e dá um palpite, e o app procura no letras.mus.br.</p>
       <p>Ela erra bastante em música instrumental, como a maioria das trilhas de jogo. Por isso é opcional.</p>
@@ -106,21 +106,39 @@
   </section>
 
   <section id="instalar">
-    <header class="titulo"><svg class="estrela" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.2 10.8 10.8 7.2 12 0z"/></svg><h2>Instalar</h2><p>Escolha o seu sistema</p></header>
+    <header class="titulo"><h2>Instalar</h2><p>Escolha o seu sistema</p></header>
     <div class="grade tres">
       <article class="painel"><h3>Windows</h3><p>Abra o <code>Ouvido-Instalar.exe</code>. Se o SmartScreen avisar, clique em <b>Mais informações</b> e <b>Executar assim mesmo</b>.</p></article>
       <article class="painel"><h3>macOS 13+</h3><p>Arraste para Aplicativos. Se for bloqueado, abra <b>Ajustes &gt; Privacidade e Segurança</b> e clique em <b>Abrir Mesmo Assim</b>. Na primeira escuta, permita a <b>Gravação de Tela e Áudio do Sistema</b> e reabra.</p></article>
       <article class="painel"><h3>Linux</h3><p>Fedora: <code>sudo dnf install ./ouvido.rpm</code></p><p>Ubuntu e Mint: <code>sudo apt install ./ouvido.deb</code></p><p>No GNOME, o ícone na bandeja pede a extensão AppIndicator.</p></article>
     </div>
-    <p class="nota centro">Os instaladores não têm assinatura paga, por isso os avisos. A captura de som no Windows e no macOS ainda não foi testada em um computador real.</p>
+    <p class="nota centro">Os instaladores não têm assinatura paga, por isso os <a href="#seguranca">avisos de segurança</a>. A captura de som no Windows e no macOS ainda não foi testada em um computador real.</p>
+  </section>
+
+  <section id="seguranca">
+    <header class="titulo"><h2>Por que aparece aviso de segurança?</h2><p>O app não tem assinatura digital paga</p></header>
+    <div class="painel dialogo">
+      <p>Windows e macOS confiam mais em programas <b>assinados</b>, com um certificado que identifica quem publicou e que é pago todo ano. No Mac, é preciso entrar no programa de desenvolvedores da Apple (99 dólares por ano) para o app ser verificado por ela. O Ouvido é um projeto pessoal e gratuito e não paga por isso.</p>
+      <h3>O que você pode ver</h3>
+      <p><b>Windows:</b> o SmartScreen mostra "O Windows protegeu o computador" para programas novos ou pouco baixados. Alguns antivírus também desconfiam de apps em Python empacotados em um executável, o chamado falso positivo.</p>
+      <p><b>macOS:</b> avisa que não foi possível verificar o desenvolvedor. A permissão de Gravação de Tela e Áudio é pedida porque é assim que o sistema libera o som do computador.</p>
+      <h3>O aviso quer dizer que é vírus?</h3>
+      <p>Não por si só: ele diz que o sistema <b>não conhece</b> o programa. Mas não ignore avisos de qualquer lugar. Para conferir o Ouvido:</p>
+      <ul>
+        <li>Baixe apenas desta página ou do <a href="https://github.com/maria-brito15/ouvido/releases">GitHub oficial</a>.</li>
+        <li>Leia o <a href="https://github.com/maria-brito15/ouvido">código</a>, que é público. Os instaladores são montados a partir dele <a href="https://github.com/maria-brito15/ouvido/actions">pelo GitHub Actions</a>.</li>
+        <li>Se quiser, envie o arquivo ao <a href="https://www.virustotal.com/">VirusTotal</a> antes de abrir.</li>
+      </ul>
+      <p class="nota">Se não se sentir confortável, não instale. No Linux, você também pode rodar direto do código.</p>
+    </div>
   </section>
 
   <section>
-    <header class="titulo"><svg class="estrela" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.2 10.8 10.8 7.2 12 0z"/></svg><h2>Privacidade</h2><p>O que sai do seu computador</p></header>
+    <header class="titulo"><h2>Privacidade</h2><p>O que sai do seu computador</p></header>
     <div class="painel dialogo"><p>O app capta <b>tudo</b> que o computador toca, inclusive chamadas, só quando você pede ou com o modo jogo ligado. O Shazam recebe uma impressão sonora. Com a IA ligada, o Google recebe o áudio. Nada é gravado em disco.</p></div>
   </section>
 </main>
-<footer><svg class="estrela" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.2 10.8 10.8 7.2 12 0z"/></svg><p>Desenvolvido por <a href="https://mariabdev.netlify.app/">Maria Brito</a>. Projeto de fã, sem vínculo com a HoYoverse ou o Shazam.</p></footer>
+<footer><p>Desenvolvido por <a href="https://mariabdev.netlify.app/">Maria Brito</a>. Projeto de fã, sem vínculo com a HoYoverse ou o Shazam.</p></footer>
 <script src="pagina.js"></script>
 </body>
 </html>

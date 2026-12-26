@@ -88,6 +88,7 @@ O som captado é **tudo** que sai do PC, inclusive chamadas. O Shazam recebe uma
 
 ## Limitações
 
+- Os instaladores não são assinados (certificados são pagos), então Windows e macOS mostram avisos de segurança. A [página de download](https://maria-brito15.github.io/ouvido/#seguranca) explica.
 - A captura no Windows e no macOS ainda não foi testada em um computador com som.
 - No macOS é preciso permitir a Gravação de Tela e Áudio do Sistema; como o app não é assinado, a permissão pode ser pedida de novo a cada versão.
 - No GNOME, o ícone na bandeja precisa da extensão AppIndicator.

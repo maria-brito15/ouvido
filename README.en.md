@@ -88,6 +88,7 @@ The captured sound is **everything** the PC plays, including calls. Shazam recei
 
 ## Limitations
 
+- Installers are not code-signed (certificates are paid), so Windows and macOS show security warnings. The [download page](https://maria-brito15.github.io/ouvido/#seguranca) explains why.
 - Capture on Windows and macOS has not been tested on a computer with sound yet.
 - macOS requires the Screen & System Audio Recording permission; since the app is unsigned, it may be asked again for each version.
 - On GNOME, the tray icon needs the AppIndicator extension.
