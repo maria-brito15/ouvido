@@ -48,4 +48,4 @@ Estado atual: não existe software; o Shazam (shazamio) instala no Python 3.15 e
 ## Site
 
 - AC-025: o site apresenta o produto: como funciona, segundo plano, modo jogo, IA opcional passo a passo, serviços usados e instalação.
-- AC-026: três temas rosados, cada um em claro e escuro, com a escolha lembrada; visual próprio, sem artes de terceiros.
+- AC-026: layout de site de produto, organizado, em tons de rosa, com três temas em claro e escuro e a escolha lembrada.

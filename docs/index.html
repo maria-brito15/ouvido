@@ -28,7 +28,7 @@
 </head>
 <body>
 <header class="topo">
-  <a class="marca" href="#"><svg class="estrela" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.2 10.8 10.8 7.2 12 0z"/></svg> Ouvido</a>
+  <a class="marca" href="#">Ouvido</a>
   <nav aria-label="Principal">
     <a href="#como">Como funciona</a>
     <a href="#ia">IA</a>
@@ -44,13 +44,12 @@
 </header>
 
 <main>
-  <section class="heroi">
+  <section class="caixa heroi">
     <div>
       <p class="fita">Windows · macOS · Linux</p>
       <h1>Que música é essa que está <em>tocando</em>?</h1>
       <p class="resumo">O Ouvido é um pequeno player que escuta o som do seu computador e conta o nome da faixa. Feito para quem para no meio da aventura só para ouvir a trilha.</p>
       <div class="acoes">
-        <span class="outros">Outros sistemas:</span>
         <a class="botao" data-so="windows" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido-Instalar.exe">Windows</a>
         <a class="botao" data-so="mac" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido-mac-apple.dmg">macOS Apple Silicon</a>
         <a class="botao" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido-mac-intel.dmg">macOS Intel</a>
@@ -64,27 +63,29 @@
       <img class="so-escuro" src="tela-escura.png" width="380" height="720" alt="O player do Ouvido no modo escuro">
     </figure>
   </section>
-
-  <section id="como">
+  <section id="como" class="faixa">
+    <div class="caixa">
     <header class="titulo"><h2>Como funciona</h2><p>Três passos, sem microfone</p></header>
     <ol class="passos">
       <li class="painel"><span class="numero">1</span><h3>Escuta o PC</h3><p>Ele capta o que sai na sua caixa de som ou fone. O barulho do quarto não entra.</p></li>
       <li class="painel"><span class="numero">2</span><h3>Reconhece</h3><p>Faz uma impressão sonora e consulta o Shazam. Tenta várias vezes, por até uns 36 segundos de música.</p></li>
       <li class="painel"><span class="numero">3</span><h3>Guarda na playlist</h3><p>Mostra capa, artista e álbum, e a faixa entra na playlist da sessão.</p></li>
     </ol>
+    </div>
   </section>
-
   <section>
-    <header class="titulo"><h2>Recursos</h2><p>Pensado para ficar aberto enquanto você joga</p></header>
+    <div class="caixa">
+    <header class="titulo"><h2>Recursos</h2><p>O que o aplicativo faz</p></header>
     <div class="grade">
       <article class="painel"><h3>Fica em segundo plano</h3><p>Fechar a janela não encerra: ele vai para a bandeja (no Mac, a barra de menus). Para sair, use <b>Sair</b> no ícone.</p></article>
       <article class="painel"><h3>Modo jogo</h3><p>O botão de setas em círculo faz ele escutar em ciclos e avisar quando a música muda. Ótimo para descobrir o tema de cada região do Genshin Impact.</p></article>
       <article class="painel"><h3>Um player de verdade</h3><p>Disco que gira, barra de tempo, anterior e próxima, playlist e link para abrir no Shazam.</p></article>
       <article class="painel"><h3>Claro e escuro</h3><p>Tema rosa nos dois modos, e o app lembra a sua escolha.</p></article>
     </div>
+    </div>
   </section>
-
-  <section id="ia">
+  <section id="ia" class="faixa">
+    <div class="caixa">
     <header class="titulo"><h2>IA (opcional)</h2><p>O Ouvido funciona sem ela</p></header>
     <div class="painel dialogo">
       <p>Quem identifica as músicas é o <b>Shazam</b>, sem chave nem cadastro. A IA só entra quando o Shazam não reconhece: o <b>Gemini</b>, do Google, ouve o trecho e dá um palpite, e o app procura no letras.mus.br.</p>
@@ -103,9 +104,10 @@
       <article class="painel"><h3>Gemini API</h3><p>Palpite opcional, com a sua chave.</p></article>
       <article class="painel"><h3>letras.mus.br</h3><p>Busca de letras para conferir o palpite.</p></article>
     </div>
+    </div>
   </section>
-
   <section id="instalar">
+    <div class="caixa">
     <header class="titulo"><h2>Instalar</h2><p>Escolha o seu sistema</p></header>
     <div class="grade tres">
       <article class="painel"><h3>Windows</h3><p>Abra o <code>Ouvido-Instalar.exe</code>. Se o SmartScreen avisar, clique em <b>Mais informações</b> e <b>Executar assim mesmo</b>.</p></article>
@@ -113,9 +115,10 @@
       <article class="painel"><h3>Linux</h3><p>Fedora: <code>sudo dnf install ./ouvido.rpm</code></p><p>Ubuntu e Mint: <code>sudo apt install ./ouvido.deb</code></p><p>No GNOME, o ícone na bandeja pede a extensão AppIndicator.</p></article>
     </div>
     <p class="nota centro">Os instaladores não têm assinatura paga, por isso os <a href="#seguranca">avisos de segurança</a>. A captura de som no Windows e no macOS ainda não foi testada em um computador real.</p>
+    </div>
   </section>
-
-  <section id="seguranca">
+  <section id="seguranca" class="faixa">
+    <div class="caixa">
     <header class="titulo"><h2>Por que aparece aviso de segurança?</h2><p>O app não tem assinatura digital paga</p></header>
     <div class="painel dialogo">
       <p>Windows e macOS confiam mais em programas <b>assinados</b>, com um certificado que identifica quem publicou e que é pago todo ano. No Mac, é preciso entrar no programa de desenvolvedores da Apple (99 dólares por ano) para o app ser verificado por ela. O Ouvido é um projeto pessoal e gratuito e não paga por isso.</p>
@@ -131,14 +134,16 @@
       </ul>
       <p class="nota">Se não se sentir confortável, não instale. No Linux, você também pode rodar direto do código.</p>
     </div>
+    </div>
   </section>
-
   <section>
+    <div class="caixa">
     <header class="titulo"><h2>Privacidade</h2><p>O que sai do seu computador</p></header>
     <div class="painel dialogo"><p>O app capta <b>tudo</b> que o computador toca, inclusive chamadas, só quando você pede ou com o modo jogo ligado. O Shazam recebe uma impressão sonora. Com a IA ligada, o Google recebe o áudio. Nada é gravado em disco.</p></div>
+    </div>
   </section>
 </main>
-<footer><p>Desenvolvido por <a href="https://mariabdev.netlify.app/">Maria Brito</a>. Projeto de fã, sem vínculo com a HoYoverse ou o Shazam.</p></footer>
+<footer><p>Desenvolvido por <a href="https://mariabdev.netlify.app/">Maria Brito</a>. Sem vínculo com o Shazam.</p></footer>
 <script src="pagina.js"></script>
 </body>
 </html>
