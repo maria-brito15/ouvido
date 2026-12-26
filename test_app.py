@@ -50,7 +50,8 @@ class Janela(unittest.TestCase):
             self.assertIn(app.TEMAS["claro"]["fundo"], QT.styleSheet())
 
     def test_botao_de_ia_explica_que_e_opcional(self):
-        textos = " ".join(r.text() for r in app.DialogoIA().findChildren(QLabel))
+        dialogo = app.DialogoIA()
+        textos = " ".join(r.text() for r in dialogo.findChildren(QLabel))
         self.assertIn("não precisa", textos)
 
     def test_sair_pelo_sistema_encerra(self):

@@ -61,7 +61,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: macos-14
+          - os: macos-15
             nome: Ouvido-mac-apple
           - os: macos-15-intel
             nome: Ouvido-mac-intel

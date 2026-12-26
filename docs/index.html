@@ -13,87 +13,114 @@
   })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ouvido · Identifique a música que toca no seu PC</title>
-<meta name="description" content="Aplicativo para Windows, macOS e Linux que identifica a música que está tocando no computador, sem microfone.">
+<title>Ouvido · Que música é essa?</title>
+<meta name="description" content="Um player fofo para Windows, macOS e Linux que descobre qual música está tocando no seu computador.">
+<script>
+  // aplica o tema salvo antes de desenhar a página, para não piscar
+  (() => {
+    let tema, modo;
+    try { tema = localStorage.getItem("tema"); modo = localStorage.getItem("modo"); } catch {}
+    document.documentElement.dataset.tema = tema || "sakura";
+    document.documentElement.dataset.modo = modo || (matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro");
+  })();
+</script>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+<div class="ceu" aria-hidden="true"></div>
 <header class="topo">
-  <div class="caixa">
-    <a class="marca" href="#">Ouvido</a>
-    <nav aria-label="Principal">
-      <a href="#recursos">Recursos</a>
-      <a href="#instalar">Instalação</a>
-      <a href="https://github.com/maria-brito15/ouvido">GitHub</a>
-    </nav>
+  <a class="marca" href="#"><svg class="estrela" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.2 10.8 10.8 7.2 12 0z"/></svg> Ouvido</a>
+  <nav aria-label="Principal">
+    <a href="#como">Como funciona</a>
+    <a href="#ia">IA</a>
+    <a href="#instalar">Instalar</a>
+    <a href="https://github.com/maria-brito15/ouvido">GitHub</a>
+  </nav>
+  <div class="temas" role="group" aria-label="Tema">
+    <button type="button" data-tema="sakura" title="Tema Sakura" aria-label="Tema Sakura"></button>
+    <button type="button" data-tema="pessego" title="Tema Pêssego" aria-label="Tema Pêssego"></button>
+    <button type="button" data-tema="ametista" title="Tema Ametista" aria-label="Tema Ametista"></button>
+    <button type="button" id="modo">Modo escuro</button>
   </div>
 </header>
+
 <main>
-  <section class="caixa heroi">
+  <section class="heroi">
     <div>
-      <p class="sobretitulo">Para Windows, macOS e Linux</p>
-      <h1>Descubra qual música está tocando no seu PC</h1>
-      <p class="resumo">O Ouvido escuta a saída de som do computador, sem usar o microfone, e mostra o nome da faixa. Funciona com jogos, vídeos e players.</p>
+      <p class="fita">Windows · macOS · Linux</p>
+      <h1>Que música é essa que está <em>tocando</em>?</h1>
+      <p class="resumo">O Ouvido é um pequeno player que escuta o som do seu computador e conta o nome da faixa. Feito para quem para no meio da aventura só para ouvir a trilha.</p>
       <div class="acoes">
-        <a class="botao principal" data-so="windows" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido-Instalar.exe">Instalar no Windows</a>
-        <a class="botao" data-so="mac" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido-mac-apple.dmg">macOS (Apple Silicon)</a>
-        <a class="botao" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido-mac-intel.dmg">macOS (Intel)</a>
-        <a class="botao" data-so="linux" href="https://github.com/maria-brito15/ouvido/releases/latest/download/ouvido.rpm">Linux (.rpm)</a>
-        <a class="botao" href="https://github.com/maria-brito15/ouvido/releases/latest/download/ouvido.deb">Linux (.deb)</a>
+        <a class="botao" data-so="windows" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido-Instalar.exe">Windows</a>
+        <a class="botao" data-so="mac" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido-mac-apple.dmg">macOS Apple Silicon</a>
+        <a class="botao" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido-mac-intel.dmg">macOS Intel</a>
+        <a class="botao" data-so="linux" href="https://github.com/maria-brito15/ouvido/releases/latest/download/ouvido.rpm">Linux .rpm</a>
+        <a class="botao" href="https://github.com/maria-brito15/ouvido/releases/latest/download/ouvido.deb">Linux .deb</a>
       </div>
-      <p class="nota">Gratuito e de código aberto. Sempre a versão mais recente.</p>
+      <p class="nota">Gratuito, de código aberto e sempre na versão mais recente.</p>
     </div>
-    <figure class="janela">
-      <img src="tela.png" width="380" height="720" alt="Ouvido em forma de player de música, no tema rosa">
+    <figure class="moldura">
+      <img class="so-claro" src="tela.png" width="380" height="720" alt="O player do Ouvido no modo claro">
+      <img class="so-escuro" src="tela-escura.png" width="380" height="720" alt="O player do Ouvido no modo escuro">
     </figure>
   </section>
 
-  <section id="recursos" class="faixa">
-    <div class="caixa">
-      <h2>Recursos</h2>
-      <div class="grade">
-        <article><h3>Fica em segundo plano</h3><p>Fechar a janela deixa o app na bandeja do sistema, pronto para ouvir.</p></article>
-        <article><h3>Sem microfone</h3><p>Capta direto o que sai no dispositivo de som padrão, sem ruído do ambiente.</p></article>
-        <article><h3>Modo jogo</h3><p>Escuta em ciclos e avisa quando a música muda. Feito para conhecer a trilha de cada área no Genshin Impact.</p></article>
-        <article><h3>Plano B com IA</h3><p>Opcional: quando o Shazam não reconhece, o Gemini dá um palpite, marcado como tal.</p></article>
-      </div>
+  <section id="como">
+    <header class="titulo"><svg class="estrela" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.2 10.8 10.8 7.2 12 0z"/></svg><h2>Como funciona</h2><p>Três passos, sem microfone</p></header>
+    <ol class="passos">
+      <li class="painel"><span class="numero">1</span><h3>Escuta o PC</h3><p>Ele capta o que sai na sua caixa de som ou fone. O barulho do quarto não entra.</p></li>
+      <li class="painel"><span class="numero">2</span><h3>Reconhece</h3><p>Faz uma impressão sonora e consulta o Shazam. Tenta várias vezes, por até uns 36 segundos de música.</p></li>
+      <li class="painel"><span class="numero">3</span><h3>Guarda na playlist</h3><p>Mostra capa, artista e álbum, e a faixa entra na playlist da sessão.</p></li>
+    </ol>
+  </section>
+
+  <section>
+    <header class="titulo"><svg class="estrela" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.2 10.8 10.8 7.2 12 0z"/></svg><h2>Companheiro de viagem</h2><p>O que ele faz enquanto você joga</p></header>
+    <div class="grade">
+      <article class="painel"><h3>Fica em segundo plano</h3><p>Fechar a janela não encerra: ele vai para a bandeja (no Mac, a barra de menus). Para sair, use <b>Sair</b> no ícone.</p></article>
+      <article class="painel"><h3>Modo jogo</h3><p>O botão de setas em círculo faz ele escutar em ciclos e avisar quando a música muda. Ótimo para descobrir o tema de cada região do Genshin Impact.</p></article>
+      <article class="painel"><h3>Um player de verdade</h3><p>Disco que gira, barra de tempo, anterior e próxima, playlist e link para abrir no Shazam.</p></article>
+      <article class="painel"><h3>Claro e escuro</h3><p>Tema rosa nos dois modos, e o app lembra a sua escolha.</p></article>
     </div>
   </section>
 
-  <section id="instalar" class="caixa">
-    <h2>Instalação</h2>
-    <div class="grade duas">
-      <article>
-        <h3>macOS 13 ou mais novo</h3>
-        <ol>
-          <li>Abra o <code>.dmg</code> e arraste o Ouvido para Aplicativos.</li>
-          <li>O app não é assinado pela Apple. Se for bloqueado, vá em <b>Ajustes do Sistema &gt; Privacidade e Segurança</b> e clique em <b>Abrir Mesmo Assim</b>.</li>
-          <li>Na primeira escuta, permita a <b>Gravação de Tela e Áudio do Sistema</b> e abra o app de novo. Só o áudio é usado.</li>
-        </ol>
-      </article>
-      <article>
-        <h3>Windows</h3>
-        <ol>
-          <li>Baixe e abra o <code>Ouvido-Instalar.exe</code>.</li>
-          <li>O instalador não é assinado. Se o SmartScreen avisar, clique em <b>Mais informações</b> e <b>Executar assim mesmo</b>.</li>
-          <li>Abra o Ouvido pelo menu Iniciar.</li>
-        </ol>
-      </article>
-      <article>
-        <h3>Linux</h3>
-        <p>Fedora e similares usam o <code>.rpm</code>; Ubuntu, Mint e Debian, o <code>.deb</code>.</p>
-        <pre><code>sudo dnf install ./ouvido.rpm
-sudo apt install ./ouvido.deb</code></pre>
-        <p>Depois, abra o Ouvido pelo menu de aplicativos. No GNOME, o ícone na bandeja precisa da extensão AppIndicator.</p>
-      </article>
+  <section id="ia">
+    <header class="titulo"><svg class="estrela" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.2 10.8 10.8 7.2 12 0z"/></svg><h2>IA (opcional)</h2><p>O Ouvido funciona sem ela</p></header>
+    <div class="painel dialogo">
+      <p>Quem identifica as músicas é o <b>Shazam</b>, sem chave nem cadastro. A IA só entra quando o Shazam não reconhece: o <b>Gemini</b>, do Google, ouve o trecho e dá um palpite, e o app procura no letras.mus.br.</p>
+      <p>Ela erra bastante em música instrumental, como a maioria das trilhas de jogo. Por isso é opcional.</p>
+      <h3>Como ligar</h3>
+      <ol>
+        <li>Entre no <a href="https://aistudio.google.com/apikey">Google AI Studio</a> com sua conta Google.</li>
+        <li>Crie uma chave de API e copie.</li>
+        <li>No Ouvido, clique em <b>IA (opcional)</b>, cole a chave e salve.</li>
+        <li>Para desligar, apague o campo e salve.</li>
+      </ol>
+      <p class="nota">A chave é sua e fica salva só no seu computador. Com a IA ligada, o trecho de áudio é enviado ao Google. Limites e preços são os da sua conta.</p>
     </div>
-    <h2>Privacidade</h2>
-    <p>O app capta tudo que o PC toca, inclusive chamadas. O Shazam recebe uma impressão sonora. Com a IA ligada, o Google recebe o áudio. Para ligá-la, use o botão <b>IA (opcional)</b> no aplicativo.</p>
+    <div class="grade tres">
+      <article class="painel"><h3>Shazam</h3><p>Reconhecimento, pela biblioteca <code>shazamio</code> (API não oficial).</p></article>
+      <article class="painel"><h3>Gemini API</h3><p>Palpite opcional, com a sua chave.</p></article>
+      <article class="painel"><h3>letras.mus.br</h3><p>Busca de letras para conferir o palpite.</p></article>
+    </div>
+  </section>
+
+  <section id="instalar">
+    <header class="titulo"><svg class="estrela" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.2 10.8 10.8 7.2 12 0z"/></svg><h2>Instalar</h2><p>Escolha o seu sistema</p></header>
+    <div class="grade tres">
+      <article class="painel"><h3>Windows</h3><p>Abra o <code>Ouvido-Instalar.exe</code>. Se o SmartScreen avisar, clique em <b>Mais informações</b> e <b>Executar assim mesmo</b>.</p></article>
+      <article class="painel"><h3>macOS 13+</h3><p>Arraste para Aplicativos. Se for bloqueado, abra <b>Ajustes &gt; Privacidade e Segurança</b> e clique em <b>Abrir Mesmo Assim</b>. Na primeira escuta, permita a <b>Gravação de Tela e Áudio do Sistema</b> e reabra.</p></article>
+      <article class="painel"><h3>Linux</h3><p>Fedora: <code>sudo dnf install ./ouvido.rpm</code></p><p>Ubuntu e Mint: <code>sudo apt install ./ouvido.deb</code></p><p>No GNOME, o ícone na bandeja pede a extensão AppIndicator.</p></article>
+    </div>
+    <p class="nota centro">Os instaladores não têm assinatura paga, por isso os avisos. A captura de som no Windows e no macOS ainda não foi testada em um computador real.</p>
+  </section>
+
+  <section>
+    <header class="titulo"><svg class="estrela" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.2 10.8 10.8 7.2 12 0z"/></svg><h2>Privacidade</h2><p>O que sai do seu computador</p></header>
+    <div class="painel dialogo"><p>O app capta <b>tudo</b> que o computador toca, inclusive chamadas, só quando você pede ou com o modo jogo ligado. O Shazam recebe uma impressão sonora. Com a IA ligada, o Google recebe o áudio. Nada é gravado em disco.</p></div>
   </section>
 </main>
-<footer>
-  <div class="caixa">Desenvolvido por <a href="https://mariabdev.netlify.app/">Maria Brito</a></div>
-</footer>
+<footer><svg class="estrela" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12C7.2 10.8 10.8 7.2 12 0z"/></svg><p>Desenvolvido por <a href="https://mariabdev.netlify.app/">Maria Brito</a>. Projeto de fã, sem vínculo com a HoYoverse ou o Shazam.</p></footer>
 <script src="pagina.js"></script>
 </body>
 </html>

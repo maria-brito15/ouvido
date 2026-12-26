@@ -44,3 +44,8 @@ Estado atual: não existe software; o Shazam (shazamio) instala no Python 3.15 e
 - AC-022: o botão se chama "IA (opcional)" e explica que o app funciona sem chave.
 - AC-023: há .dmg para macOS 13+ (Apple Silicon e Intel) que abre e fala com o Shazam.
 - AC-024: no macOS o app capta o som do sistema; sem permissão, explica como liberar.
+
+## Site
+
+- AC-025: o site apresenta o produto: como funciona, segundo plano, modo jogo, IA opcional passo a passo, serviços usados e instalação.
+- AC-026: três temas rosados, cada um em claro e escuro, com a escolha lembrada; visual próprio, sem artes de terceiros.
