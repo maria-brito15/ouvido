@@ -79,6 +79,8 @@ Testes, depois de rodar o `./abrir.sh` uma vez:
 ouvido.py          captura, reconhecimento, plano B e servidor local
 index.html         interface
 test_ouvido.py     testes
+docs/              página de download (GitHub Pages)
+.github/workflows/ testes automáticos
 abrir.bat          abre no Windows
 abrir.sh           prepara o ambiente e abre o app
 instalar-atalho.sh atalho no menu de aplicativos
@@ -91,11 +93,13 @@ CRITERIOS.md       critérios de aceite
 - **Interface no navegador:** dispensa instalar o Tkinter ou um framework de desktop.
 - **Tentativas progressivas:** consulta o Shazam aos 6, 11, 18, 27 e 36 segundos, para responder cedo quando dá.
 - **Servidor só local:** confere o cabeçalho `Host` e exige um cabeçalho próprio, para outros sites não mandarem o app escutar.
+- **Endereço com horário (`?t=`):** a página de download e o app abrem com um carimbo de tempo, para o navegador não mostrar uma versão antiga.
+- **Testes no GitHub Actions:** rodam em Windows e Linux a cada envio; a captura de som em si não é testada lá.
 - **Áudio só na memória:** nada é gravado em disco.
 
 ## Privacidade
 
-O som captado é **tudo** que sai do PC, inclusive chamadas. O Shazam recebe uma impressão sonora. Com a IA ligada, o Gemini recebe o áudio em si.
+O som captado é **tudo** que sai do PC, inclusive chamadas. No modo jogo, ele escuta em ciclos e o áudio não vai para a IA. O Shazam recebe uma impressão sonora. Com a IA ligada, o Gemini recebe o áudio em si.
 
 ## Limitações
 

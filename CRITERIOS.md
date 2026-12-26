@@ -20,3 +20,7 @@ Estado atual: não existe software; o Shazam (shazamio) instala no Python 3.15 e
 
 - AC-011: no Windows, `abrir.bat` prepara o ambiente e abre o app.
 - AC-012: no Windows, o app capta a saída de som padrão (loopback), não o microfone.
+
+## Cache
+
+- AC-013: a página de download e o app abrem com `?t=<horário>` no endereço, sem recarregar em laço.

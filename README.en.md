@@ -79,6 +79,8 @@ Tests, after running `./abrir.sh` once:
 ouvido.py          capture, recognition, fallback and local server
 index.html         interface
 test_ouvido.py     tests
+docs/              download page (GitHub Pages)
+.github/workflows/ automated tests
 abrir.bat          opens on Windows
 abrir.sh           sets up the environment and opens the app
 instalar-atalho.sh application menu shortcut
@@ -91,11 +93,13 @@ CRITERIOS.md       acceptance criteria (in Portuguese)
 - **Browser interface:** no need to install Tkinter or a desktop framework.
 - **Progressive attempts:** Shazam is queried at 6, 11, 18, 27 and 36 seconds, to answer early when possible.
 - **Local-only server:** checks the `Host` header and requires a custom header, so other websites cannot make the app listen.
+- **Timestamped address (`?t=`):** the download page and the app open with a timestamp, so the browser does not show an old version.
+- **GitHub Actions tests:** run on Windows and Linux on every push; audio capture itself is not tested there.
 - **Audio in memory only:** nothing is written to disk.
 
 ## Privacy
 
-The captured sound is **everything** the PC plays, including calls. Shazam receives an audio fingerprint. With AI on, Gemini receives the audio itself.
+The captured sound is **everything** the PC plays, including calls. In game mode it listens in cycles and no audio goes to the AI. Shazam receives an audio fingerprint. With AI on, Gemini receives the audio itself.
 
 ## Limitations
 
