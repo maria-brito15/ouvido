@@ -1,0 +1,61 @@
+name: Executáveis
+
+on:
+  push:
+    branches: [main]
+    paths: [ouvido.py, index.html, requirements.txt, ferramentas/**, .github/workflows/executaveis.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  montar:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            arquivo: Ouvido.exe
+          - os: ubuntu-22.04
+            arquivo: ouvido-linux
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt pyinstaller certifi
+      - run: python -m unittest
+      - name: Monta o executável
+        run: |
+          sep=":"; [ "$RUNNER_OS" = "Windows" ] && sep=";"
+          nome="${{ matrix.arquivo }}"
+          pyinstaller --onefile --name "${nome%.exe}" --add-data "index.html${sep}." \
+            --runtime-hook ferramentas/certificados.py --hidden-import certifi --collect-data certifi ouvido.py
+      - name: Confere o executável
+        run: ./dist/${{ matrix.arquivo }} --autoteste
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.arquivo }}
+          path: dist/${{ matrix.arquivo }}
+
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: saida
+          merge-multiple: true
+      - run: >
+          gh release create "v${{ github.run_number }}" saida/*
+          --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest
+          --title "Ouvido v${{ github.run_number }}"
+          --notes "Executáveis para Windows e Linux."
+        env:
+          GH_TOKEN: ${{ github.token }}

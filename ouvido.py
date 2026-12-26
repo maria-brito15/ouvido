@@ -21,7 +21,9 @@ from pathlib import Path
 
 from shazamio import Shazam
 
-PASTA = Path(__file__).resolve().parent
+PASTA = Path(__file__).resolve().parent  # no executável, é onde ficam os arquivos embutidos
+CONGELADO = getattr(sys, "frozen", False)
+PASTA_USUARIO = Path(sys.executable).resolve().parent if CONGELADO else PASTA
 TAXA = 16000
 ETAPAS = (6, 11, 18, 27, 36)  # segundos gravados antes de cada tentativa
 JANELA = 12
@@ -33,7 +35,7 @@ CAPTURA = [
 ]
 
 
-def carregar_env(caminho=PASTA / ".env"):
+def carregar_env(caminho=PASTA_USUARIO / ".env"):
     if not caminho.exists():
         return
     for linha in caminho.read_text(encoding="utf-8-sig").splitlines():
@@ -355,10 +357,21 @@ class Pagina(BaseHTTPRequestHandler):
 def main():
     if sys.stdout and hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # títulos em japonês no Windows
+    if CONGELADO and sys.platform != "win32":
+        # o PyInstaller muda LD_LIBRARY_PATH; devolve o original para o parec e o navegador
+        original = os.environ.pop("LD_LIBRARY_PATH_ORIG", None)
+        os.environ.pop("LD_LIBRARY_PATH", None)
+        if original:
+            os.environ["LD_LIBRARY_PATH"] = original
     carregar_env()
+    carregar_env(Path.home() / "ouvido.env")
     logging.basicConfig(format="%(message)s")
     for ruidoso in ("asyncio", "aiohttp_retry"):
         logging.getLogger(ruidoso).setLevel(logging.CRITICAL)
+    if "--autoteste" in sys.argv:  # usado para conferir o executável depois de montado
+        asyncio.run(shazam(para_wav(os.urandom(JANELA * TAXA * 2))))
+        print("autoteste ok")
+        return
     if "--terminal" in sys.argv:
         print(json.dumps(identificar(), ensure_ascii=False, indent=2))
         return

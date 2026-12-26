@@ -6,66 +6,85 @@
   // endereço com horário atual (?t=...) para o navegador não mostrar uma versão antiga
   (() => {
     const url = new URL(location.href), agora = Date.now();
-    if (agora - Number(url.searchParams.get("t")) > 60000 || !url.searchParams.has("t")) {
+    if (!url.searchParams.has("t") || agora - Number(url.searchParams.get("t")) > 60000) {
       url.searchParams.set("t", agora);
       location.replace(url);
     }
   })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ouvido — que música é essa?</title>
-<meta name="description" content="Identifica a música que está tocando no seu PC com Linux. Baixe a versão mais recente.">
-<style>
-  :root { color-scheme: dark; --texto: #f6f1ff; --suave: #bdb3d9; --rosa: #ff7ac6; --lilas: #9d7bff; --ouro: #ffd98a; --vidro: #ffffff0f; --borda: #ffffff1f; }
-  * { box-sizing: border-box; }
-  body { margin: 0; color: var(--texto); font: 16px/1.6 "Quicksand", "Nunito", system-ui, sans-serif;
-    background: radial-gradient(60rem 40rem at 10% -10%, #5b2b8c99, transparent 60%), radial-gradient(50rem 35rem at 110% 20%, #a3246a66, transparent 60%), #100c1f; }
-  section + section { margin-top: 1rem; }
-  main { max-width: 38rem; margin: 0 auto; padding: 3rem 1.1rem; text-align: center; }
-  h1 { margin: 0; font-size: clamp(2.8rem, 12vw, 4rem); line-height: 1.1; background: linear-gradient(90deg, var(--ouro), var(--rosa), var(--lilas)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  h2 { margin-top: 2.5rem; font-size: 1.3rem; }
-  .lema { color: var(--suave); font-size: 1.1rem; }
-  .botao { display: inline-block; padding: .9rem 2rem; border-radius: 99px; background: linear-gradient(135deg, var(--rosa), #7b4dff); color: #fff; font-weight: 800; font-size: 1.15rem; text-decoration: none; box-shadow: 0 1rem 2.5rem #7b4dff66; }
-  a { color: var(--lilas); }
-  a:focus-visible { outline: 3px solid var(--ouro); outline-offset: 4px; }
-  img { max-width: 100%; height: auto; border-radius: 1.4rem; border: 1px solid var(--borda); margin-top: 2rem; }
-  .cartao { text-align: left; padding: .5rem 1.4rem 1rem; border: 1px solid var(--borda); border-radius: 1.4rem; background: var(--vidro); }
-  pre { overflow-x: auto; padding: 1rem; border-radius: .9rem; background: #0007; }
-  small, footer { color: var(--suave); }
-  footer { margin-top: 3rem; }
-</style>
+<title>Ouvido · Identifique a música que toca no seu PC</title>
+<meta name="description" content="Aplicativo para Windows e Linux que identifica a música que está tocando no computador, sem microfone.">
+<link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+<header class="topo">
+  <div class="caixa">
+    <a class="marca" href="#">Ouvido</a>
+    <nav aria-label="Principal">
+      <a href="#recursos">Recursos</a>
+      <a href="#instalar">Instalação</a>
+      <a href="https://github.com/maria-brito15/ouvido">GitHub</a>
+    </nav>
+  </div>
+</header>
 <main>
-  <h1>Ouvido</h1>
-  <p class="lema">Identifica a música que está tocando no seu PC, em qualquer programa, sem microfone.</p>
-  <p><a class="botao" href="https://github.com/maria-brito15/ouvido/archive/refs/heads/main.zip">Baixar para Windows ou Linux</a></p>
-  <small>Sempre a versão mais recente · precisa do Python 3.11 ou mais novo no Windows, ou Python 3 no Linux</small>
-  <img src="tela.png" width="760" height="1040" alt="Tela do Ouvido mostrando uma música identificada">
-  <section class="cartao">
-    <h2>Como usar</h2>
-    <p><b>Windows:</b> instale o <a href="https://www.python.org/downloads/">Python</a>, extraia o arquivo e dê dois cliques em <code>abrir.bat</code>. Na primeira vez ele instala o que falta.</p>
-    <p><b>Linux:</b> extraia, abra o terminal na pasta <code>ouvido-main</code> e rode:</p>
-    <pre><code>bash abrir.sh</code></pre>
-    <p>Para colocar no menu de aplicativos do Linux: <code>bash instalar-atalho.sh</code>. Para atualizar, baixe de novo.</p>
+  <section class="caixa heroi">
+    <div>
+      <p class="sobretitulo">Para Windows e Linux</p>
+      <h1>Descubra qual música está tocando no seu PC</h1>
+      <p class="resumo">O Ouvido escuta a saída de som do computador, sem usar o microfone, e mostra o nome da faixa. Funciona com jogos, vídeos e players.</p>
+      <div class="acoes">
+        <a class="botao principal" data-so="windows" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido.exe">Baixar para Windows</a>
+        <a class="botao" data-so="linux" href="https://github.com/maria-brito15/ouvido/releases/latest/download/ouvido-linux">Baixar para Linux</a>
+      </div>
+      <p class="nota">Gratuito e de código aberto. Sempre a versão mais recente.</p>
+    </div>
+    <figure class="janela">
+      <img src="tela.png" width="760" height="1040" alt="Tela do Ouvido com uma música identificada">
+    </figure>
   </section>
-  <section class="cartao">
-    <h2>Para Genshin Impact</h2>
-    <p>Ligue o <b>modo jogo</b> e explore: a cada música nova chega uma notificação. Reduzir o volume de efeitos e vozes no jogo ajuda.</p>
+
+  <section id="recursos" class="faixa">
+    <div class="caixa">
+      <h2>Recursos</h2>
+      <div class="grade">
+        <article><h3>Sem microfone</h3><p>Capta direto o que sai no dispositivo de som padrão, sem ruído do ambiente.</p></article>
+        <article><h3>Modo jogo</h3><p>Escuta em ciclos e avisa quando a música muda. Feito para conhecer a trilha de cada área no Genshin Impact.</p></article>
+        <article><h3>Plano B com IA</h3><p>Opcional: quando o Shazam não reconhece, o Gemini dá um palpite, marcado como tal.</p></article>
+      </div>
+    </div>
   </section>
-  <section class="cartao">
-    <h2>IA (opcional)</h2>
-    <p>Se o Shazam não reconhecer, o Gemini pode tentar um palpite. Crie sua chave no <a href="https://aistudio.google.com/apikey">Google AI Studio</a>, copie <code>.env.exemplo</code> para <code>.env</code> e preencha.</p>
-    <p><small>O app capta tudo que o PC toca, inclusive chamadas. O Shazam recebe uma impressão sonora; com a IA ligada, o Google recebe o áudio.</small></p>
+
+  <section id="instalar" class="caixa">
+    <h2>Instalação</h2>
+    <div class="grade duas">
+      <article>
+        <h3>Windows</h3>
+        <ol>
+          <li>Baixe o <code>Ouvido.exe</code> e abra.</li>
+          <li>O app ainda não é assinado. Se aparecer o aviso do SmartScreen, clique em <b>Mais informações</b> e <b>Executar assim mesmo</b>.</li>
+          <li>Uma janela preta fica aberta enquanto o app roda. Feche para sair.</li>
+        </ol>
+      </article>
+      <article>
+        <h3>Linux</h3>
+        <ol>
+          <li>Baixe o <code>ouvido-linux</code>.</li>
+          <li>Dê permissão de execução e abra:</li>
+        </ol>
+        <pre><code>chmod +x ouvido-linux
+./ouvido-linux</code></pre>
+        <p>Precisa de PipeWire ou PulseAudio e do comando <code>parec</code>.</p>
+      </article>
+    </div>
+    <h2>Privacidade</h2>
+    <p>O app capta tudo que o PC toca, inclusive chamadas. O Shazam recebe uma impressão sonora. Com a IA ligada, o Google recebe o áudio. Para ligá-la, crie um arquivo <code>.env</code> ao lado do executável com <code>GEMINI_API_KEY=sua-chave</code>.</p>
   </section>
-  <footer><a href="https://github.com/maria-brito15/ouvido">Código no GitHub</a> · Desenvolvido por <a href="https://mariabdev.netlify.app/">Maria Brito</a></footer>
 </main>
-<script>
-  // a captura de tela e o arquivo para baixar também vêm sempre novos
-  for (const e of document.querySelectorAll('img[src="tela.png"], a.botao')) {
-    const campo = e.tagName === "IMG" ? "src" : "href";
-    e[campo] += "?t=" + Date.now();
-  }
-</script>
+<footer>
+  <div class="caixa">Desenvolvido por <a href="https://mariabdev.netlify.app/">Maria Brito</a></div>
+</footer>
+<script src="pagina.js"></script>
 </body>
 </html>

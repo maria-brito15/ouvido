@@ -24,3 +24,9 @@ Estado atual: não existe software; o Shazam (shazamio) instala no Python 3.15 e
 ## Cache
 
 - AC-013: a página de download e o app abrem com `?t=<horário>` no endereço, sem recarregar em laço.
+
+## Executáveis e página
+
+- AC-014: a página baixa um executável (não um zip) para Windows e para Linux, sempre da última versão.
+- AC-015: o executável abre sem Python instalado e consegue falar com o Shazam.
+- AC-016: a página tem visual de site de produto, feita com HTML, CSS e JS puros, e funciona em tela estreita.

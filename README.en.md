@@ -47,6 +47,12 @@ A "Shazam" for the PC: identifies the music coming out of your computer (browser
 
 ## How to run
 
+### Executable
+
+Download `Ouvido.exe` (Windows) or `ouvido-linux` from the [page](https://maria-brito15.github.io/ouvido/). On Linux, run `chmod +x ouvido-linux` first. The `.env` file goes next to the executable.
+
+From source:
+
 ### Windows
 
 1. Install [Python](https://www.python.org/downloads/) 3.11 or newer.

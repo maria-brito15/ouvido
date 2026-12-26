@@ -47,6 +47,12 @@ Um "Shazam" para o PC: identifica a música que está saindo do computador (nave
 
 ## Como executar
 
+### Executável
+
+Baixe pela [página](https://maria-brito15.github.io/ouvido/) o `Ouvido.exe` (Windows) ou o `ouvido-linux`. No Linux, rode `chmod +x ouvido-linux` antes. O `.env` fica ao lado do executável.
+
+A partir do código-fonte:
+
 ### Windows
 
 1. Instale o [Python](https://www.python.org/downloads/) 3.11 ou mais novo.
