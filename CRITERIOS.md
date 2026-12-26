@@ -1,0 +1,12 @@
+# Critérios de aceite (escritos antes da implementação)
+
+Estado atual: não existe software; o Shazam (shazamio) instala no Python 3.15 e o monitor de áudio do sistema é capturável.
+
+- AC-001: com uma música conhecida tocando no PC (qualquer programa), um clique mostra título e artista.
+- AC-002: o som captado é o da saída do PC, nunca o do microfone.
+- AC-003: sem som, o app avisa que não há nada tocando e não consulta nenhum serviço externo.
+- AC-004: se o Shazam não reconhecer e houver chave de IA, a IA ouve o trecho e o letras.mus.br é consultado; o resultado aparece marcado como palpite.
+- AC-005: sem chave de IA, o app funciona e diz que a IA está desligada.
+- AC-006: falha de rede ou de serviço vira mensagem legível; o app continua utilizável.
+- AC-007: o servidor só atende o próprio PC e recusa pedidos vindos de outros sites.
+- AC-008: o áudio não é gravado em disco.

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ouvido</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12101a; color: #f2eff8; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 34rem; margin: 0 auto; padding: 2rem 1rem; text-align: center; }
+  #ouvir { width: 11rem; height: 11rem; border-radius: 50%; border: 0; background: #7c4dff; color: #fff; font: 700 1.4rem system-ui; cursor: pointer; }
+  #ouvir:focus-visible, a:focus-visible { outline: 3px solid #ffd54a; outline-offset: 4px; }
+  #ouvir[disabled] { cursor: wait; animation: pulsa 1.2s ease-in-out infinite; }
+  @keyframes pulsa { 50% { box-shadow: 0 0 0 1.2rem #7c4dff33; } }
+  @media (prefers-reduced-motion: reduce) { #ouvir[disabled] { animation: none; opacity: .7; } }
+  .cartao { background: #1e1b2a; border-radius: 1rem; padding: 1rem; margin-top: 1rem; overflow-wrap: anywhere; }
+  .cartao img { width: 12rem; max-width: 100%; border-radius: .6rem; }
+  a { color: #b9a2ff; }
+  ul { list-style: none; padding: 0; }
+  small, #ia { color: #aaa4bd; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ouvido</h1>
+  <p id="ia"></p>
+  <button id="ouvir" type="button">Ouvir</button>
+  <p id="status" role="status">Toque algo no PC e clique em Ouvir.</p>
+  <div id="resultado" aria-live="polite"></div>
+  <section id="historico" hidden><h2>Nesta sessão</h2><ul></ul></section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+function el(tag, texto, pai) {
+  const e = document.createElement(tag);
+  if (texto) e.textContent = texto;
+  if (pai) pai.append(e);
+  return e;
+}
+function link(url, texto, pai) {
+  const a = el("a", texto, pai);
+  a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+}
+function mostrar(r) {
+  const area = $("#resultado");
+  area.replaceChildren();
+  if (r.status === "encontrado") {
+    const f = r.faixa, c = el("article", null, area);
+    c.className = "cartao";
+    if (f.capa) { const i = el("img", null, c); i.src = f.capa; i.alt = "Capa de " + f.titulo; }
+    el("h2", f.titulo, c);
+    el("p", [f.artista, f.album].filter(Boolean).join(" · "), c);
+    if (f.link) link(f.link, "Abrir no Shazam", c);
+    const item = el("li", `${f.titulo} — ${f.artista}`);
+    $("#historico ul").prepend(item);
+    $("#historico").hidden = false;
+    return "Encontrei.";
+  }
+  if (r.status === "palpite") {
+    const c = el("article", null, area);
+    c.className = "cartao";
+    el("small", `Palpite da IA (confiança ${r.ia.confianca || "desconhecida"}), pode estar errado`, c);
+    el("h2", r.ia.titulo || "Música não identificada", c);
+    if (r.ia.artista) el("p", r.ia.artista, c);
+    if (r.ia.descricao) el("p", r.ia.descricao, c);
+    if (r.candidatos.length) {
+      el("h3", "Achados no letras.mus.br", c);
+      const ul = el("ul", null, c);
+      for (const m of r.candidatos) link(m.link, `${m.titulo} — ${m.artista}`, el("li", null, ul));
+    }
+    if (r.aviso) el("p", r.aviso, c);
+    return "O Shazam não reconheceu; veja o palpite.";
+  }
+  return r.mensagem;
+}
+$("#ouvir").addEventListener("click", async () => {
+  const botao = $("#ouvir");
+  botao.disabled = true;
+  $("#resultado").replaceChildren();
+  $("#status").textContent = "Escutando o som do PC (até um minuto)…";
+  try {
+    const resposta = await fetch("/api/identificar", { method: "POST", headers: { "X-Ouvido": "1" } });
+    $("#status").textContent = mostrar(await resposta.json());
+  } catch {
+    $("#status").textContent = "Não consegui falar com o app. Ele ainda está rodando?";
+  } finally {
+    botao.disabled = false;
+  }
+});
+fetch("/api/estado").then((r) => r.json()).then((e) => {
+  $("#ia").textContent = e.ia
+    ? "IA ligada: se o Shazam falhar, o trecho de áudio é enviado ao Google (Gemini)."
+    : "IA desligada (só Shazam).";
+});
+</script>
+</body>
+</html>
