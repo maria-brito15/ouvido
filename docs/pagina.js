@@ -1,5 +1,6 @@
 // destaca o download do sistema de quem está visitando
-const so = /linux/i.test(navigator.userAgent) && !/android/i.test(navigator.userAgent) ? "linux" : "windows";
+const agente = navigator.userAgent;
+const so = /mac os/i.test(agente) ? "mac" : /linux/i.test(agente) && !/android/i.test(agente) ? "linux" : "windows";
 for (const botao of document.querySelectorAll("[data-so]")) {
   botao.classList.toggle("principal", botao.dataset.so === so);
 }

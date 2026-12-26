@@ -6,7 +6,7 @@ from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtWidgets import QApplication, QLabel
 
 import app
@@ -48,6 +48,14 @@ class Janela(unittest.TestCase):
             self.janela.trocar_tema()
             self.assertEqual(app.tema_inicial(), "claro")
             self.assertIn(app.TEMAS["claro"]["fundo"], QT.styleSheet())
+
+    def test_botao_de_ia_explica_que_e_opcional(self):
+        textos = " ".join(r.text() for r in app.DialogoIA().findChildren(QLabel))
+        self.assertIn("não precisa", textos)
+
+    def test_sair_pelo_sistema_encerra(self):
+        self.janela.eventFilter(QT, QEvent(QEvent.Quit))
+        self.assertTrue(self.janela.saindo)
 
     def test_modo_jogo_notifica_so_quando_muda(self):
         for titulo in ("X", "X", "Y"):

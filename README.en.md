@@ -9,6 +9,7 @@ A desktop app, shaped like a music player, that identifies what is playing on yo
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
 ![Qt](https://img.shields.io/badge/Qt-PySide6-41CD52?logo=qt&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-WASAPI-0078D4)
+![macOS](https://img.shields.io/badge/macOS-13%2B-000000?logo=apple&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-PipeWire%20%7C%20PulseAudio-FCC624?logo=linux&logoColor=black)
 ![Gemini](https://img.shields.io/badge/IA-Gemini-8E75B2?logo=googlegemini&logoColor=white)
 
@@ -39,7 +40,7 @@ A desktop app, shaped like a music player, that identifies what is playing on yo
 |---|---|
 | Language | Python 3 |
 | Interface | Qt (PySide6) |
-| Audio capture | `parec` on Linux, WASAPI loopback (`PyAudioWPatch`) on Windows |
+| Audio capture | `parec` on Linux, WASAPI loopback (`PyAudioWPatch`) on Windows, ScreenCaptureKit (Swift) on macOS |
 | Recognition | `shazamio` (unofficial Shazam API) |
 | AI | Gemini, over REST |
 | Web scraping | letras.mus.br search index |
@@ -48,7 +49,7 @@ A desktop app, shaped like a music player, that identifies what is playing on yo
 
 ## How to run
 
-Install from the [download page](https://maria-brito15.github.io/ouvido/): `Ouvido-Instalar.exe` on Windows, `ouvido.rpm` or `ouvido.deb` on Linux.
+Install from the [download page](https://maria-brito15.github.io/ouvido/): `Ouvido-Instalar.exe` on Windows, `ouvido.rpm` or `ouvido.deb` on Linux, `.dmg` on macOS 13+ (Apple Silicon or Intel).
 
 From source:
 
@@ -59,7 +60,7 @@ cd ouvido
 .venv/bin/python -m unittest
 ```
 
-To enable AI, create a key in [Google AI Studio](https://aistudio.google.com/apikey) and paste it through the **Chave da IA** button.
+To enable AI, create a key in [Google AI Studio](https://aistudio.google.com/apikey) and paste it through the **IA (opcional)** button.
 
 ## Project structure
 
@@ -68,6 +69,7 @@ app.py          interface, tray and game mode
 ouvido.py       capture, recognition and fallback
 test_*.py       tests
 empacotar/      Windows installer and Linux packages
+mac/            Swift helper that captures sound on macOS
 docs/           download page (GitHub Pages)
 CRITERIOS.md    acceptance criteria
 ```
@@ -86,7 +88,8 @@ The captured sound is **everything** the PC plays, including calls. Shazam recei
 
 ## Limitations
 
-- Capture on Windows has not been tested on a PC with sound yet.
+- Capture on Windows and macOS has not been tested on a computer with sound yet.
+- macOS requires the Screen & System Audio Recording permission; since the app is unsigned, it may be asked again for each version.
 - On GNOME, the tray icon needs the AppIndicator extension.
 - No auto-update: install the new version to update.
 - Gemini rarely knows the name of instrumental music.

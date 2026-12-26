@@ -14,7 +14,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ouvido · Identifique a música que toca no seu PC</title>
-<meta name="description" content="Aplicativo para Windows e Linux que identifica a música que está tocando no computador, sem microfone.">
+<meta name="description" content="Aplicativo para Windows, macOS e Linux que identifica a música que está tocando no computador, sem microfone.">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -31,11 +31,13 @@
 <main>
   <section class="caixa heroi">
     <div>
-      <p class="sobretitulo">Para Windows e Linux</p>
+      <p class="sobretitulo">Para Windows, macOS e Linux</p>
       <h1>Descubra qual música está tocando no seu PC</h1>
       <p class="resumo">O Ouvido escuta a saída de som do computador, sem usar o microfone, e mostra o nome da faixa. Funciona com jogos, vídeos e players.</p>
       <div class="acoes">
         <a class="botao principal" data-so="windows" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido-Instalar.exe">Instalar no Windows</a>
+        <a class="botao" data-so="mac" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido-mac-apple.dmg">macOS (Apple Silicon)</a>
+        <a class="botao" href="https://github.com/maria-brito15/ouvido/releases/latest/download/Ouvido-mac-intel.dmg">macOS (Intel)</a>
         <a class="botao" data-so="linux" href="https://github.com/maria-brito15/ouvido/releases/latest/download/ouvido.rpm">Linux (.rpm)</a>
         <a class="botao" href="https://github.com/maria-brito15/ouvido/releases/latest/download/ouvido.deb">Linux (.deb)</a>
       </div>
@@ -62,6 +64,14 @@
     <h2>Instalação</h2>
     <div class="grade duas">
       <article>
+        <h3>macOS 13 ou mais novo</h3>
+        <ol>
+          <li>Abra o <code>.dmg</code> e arraste o Ouvido para Aplicativos.</li>
+          <li>O app não é assinado pela Apple. Se for bloqueado, vá em <b>Ajustes do Sistema &gt; Privacidade e Segurança</b> e clique em <b>Abrir Mesmo Assim</b>.</li>
+          <li>Na primeira escuta, permita a <b>Gravação de Tela e Áudio do Sistema</b> e abra o app de novo. Só o áudio é usado.</li>
+        </ol>
+      </article>
+      <article>
         <h3>Windows</h3>
         <ol>
           <li>Baixe e abra o <code>Ouvido-Instalar.exe</code>.</li>
@@ -78,7 +88,7 @@ sudo apt install ./ouvido.deb</code></pre>
       </article>
     </div>
     <h2>Privacidade</h2>
-    <p>O app capta tudo que o PC toca, inclusive chamadas. O Shazam recebe uma impressão sonora. Com a IA ligada, o Google recebe o áudio. Para ligá-la, use o botão <b>Chave da IA</b> no aplicativo.</p>
+    <p>O app capta tudo que o PC toca, inclusive chamadas. O Shazam recebe uma impressão sonora. Com a IA ligada, o Google recebe o áudio. Para ligá-la, use o botão <b>IA (opcional)</b> no aplicativo.</p>
   </section>
 </main>
 <footer>

@@ -38,3 +38,9 @@ Estado atual: não existe software; o Shazam (shazamio) instala no Python 3.15 e
 - AC-019: fechar a janela mantém o app em segundo plano; "Sair" encerra.
 - AC-020: a interface lembra um player de música e todo controle tem função.
 - AC-021: há tema rosa claro e escuro, e a escolha é lembrada.
+
+## macOS e IA opcional
+
+- AC-022: o botão se chama "IA (opcional)" e explica que o app funciona sem chave.
+- AC-023: há .dmg para macOS 13+ (Apple Silicon e Intel) que abre e fala com o Shazam.
+- AC-024: no macOS o app capta o som do sistema; sem permissão, explica como liberar.

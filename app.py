@@ -11,11 +11,11 @@ import threading
 import time
 from pathlib import Path
 
-from PySide6.QtCore import QPointF, QRectF, QSettings, QStandardPaths, Qt, QTimer, QUrl, Signal
+from PySide6.QtCore import QEvent, QPointF, QRectF, QSettings, QStandardPaths, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import (QAction, QColor, QDesktopServices, QIcon, QLinearGradient, QPainter,
                            QPainterPath, QPen, QPixmap)
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
-from PySide6.QtWidgets import (QAbstractButton, QApplication, QHBoxLayout, QInputDialog, QLabel,
+from PySide6.QtWidgets import (QAbstractButton, QApplication, QDialog, QDialogButtonBox, QHBoxLayout, QLabel,
                                QLineEdit, QListWidget, QMenu, QProgressBar, QPushButton,
                                QSystemTrayIcon, QVBoxLayout, QWidget)
 
@@ -215,6 +215,37 @@ def salvar_chave(chave, caminho):
     caminho.chmod(0o600)
 
 
+EXPLICACAO_IA = (
+    "Você não precisa disso para usar o Ouvido: quem identifica as músicas é o Shazam.\n\n"
+    "Se quiser, a IA (Gemini, do Google) dá um palpite quando o Shazam não reconhece. "
+    "Para isso, cole aqui a sua própria chave. Ela fica salva só neste computador.\n\n"
+    "Com a IA ligada, o trecho de áudio é enviado ao Google. Deixe vazio para desligar."
+)
+
+
+class DialogoIA(QDialog):
+    def __init__(self, pai=None):
+        super().__init__(pai)
+        self.setWindowTitle("IA (opcional)")
+        self.setFixedWidth(340)
+        coluna = QVBoxLayout(self)
+        coluna.setSpacing(10)
+        coluna.addWidget(rotulo(EXPLICACAO_IA))
+        coluna.addWidget(botao_link("Criar chave no Google AI Studio",
+                                    "https://aistudio.google.com/apikey"))
+        self.campo = QLineEdit(os.environ.get("GEMINI_API_KEY", ""))
+        self.campo.setEchoMode(QLineEdit.Password)
+        self.campo.setPlaceholderText("Cole a chave aqui")
+        self.campo.setAccessibleName("Chave da IA")
+        coluna.addWidget(self.campo)
+        botoes = QDialogButtonBox()
+        botoes.addButton("Salvar", QDialogButtonBox.AcceptRole)
+        botoes.addButton("Cancelar", QDialogButtonBox.RejectRole)
+        botoes.accepted.connect(self.accept)
+        botoes.rejected.connect(self.reject)
+        coluna.addWidget(botoes)
+
+
 class Janela(QWidget):
     pronto = Signal(dict, bool)  # resultado, veio do modo jogo
 
@@ -241,7 +272,7 @@ class Janela(QWidget):
         self.botao_tema = QPushButton()
         self.botao_tema.clicked.connect(self.trocar_tema)
         topo.addWidget(self.botao_tema)
-        configurar = QPushButton("Chave da IA")
+        configurar = QPushButton("IA (opcional)")
         configurar.clicked.connect(self.pedir_chave)
         topo.addWidget(configurar)
         coluna.addLayout(topo)
@@ -387,6 +418,14 @@ class Janela(QWidget):
         self.saindo = True
         QApplication.quit()
 
+    def eventFilter(self, alvo, evento):
+        if evento.type() == QEvent.Quit:
+            self.saindo = True
+        elif evento.type() == QEvent.ApplicationActivate and sys.platform == "darwin":
+            if not self.isVisible() and not self.saindo:  # clique no ícone do Dock
+                self.mostrar()
+        return False
+
     def closeEvent(self, evento):
         if self.saindo:
             return evento.accept()
@@ -404,12 +443,11 @@ class Janela(QWidget):
             if os.environ.get("GEMINI_API_KEY") else "IA desligada (só Shazam)")
 
     def pedir_chave(self):
-        chave, ok = QInputDialog.getText(
-            self, "Chave da IA",
-            "Cole a chave do Google AI Studio (vazio desliga a IA):", QLineEdit.Password)
-        if ok:
-            salvar_chave(chave.strip(), arquivo_config())
-            os.environ["GEMINI_API_KEY"] = chave.strip()
+        dialogo = DialogoIA(self)
+        if dialogo.exec() == QDialog.Accepted:
+            chave = dialogo.campo.text().strip()
+            salvar_chave(chave, arquivo_config())
+            os.environ["GEMINI_API_KEY"] = chave
             self.atualizar_estado_ia()
 
     def alternar_jogo(self, ligado):
@@ -555,6 +593,7 @@ def main():
     canal.listen(nome)
 
     janela = Janela()
+    app.installEventFilter(janela)
     canal.newConnection.connect(lambda: (canal.nextPendingConnection(), janela.mostrar()))
     if "--segundo-plano" not in sys.argv or not janela.bandeja:
         janela.show()

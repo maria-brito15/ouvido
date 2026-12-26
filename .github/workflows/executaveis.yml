@@ -3,7 +3,7 @@ name: Instaladores
 on:
   push:
     branches: [main]
-    paths: [ouvido.py, app.py, requirements.txt, recursos/**, empacotar/**, ferramentas/**, .github/workflows/executaveis.yml]
+    paths: [ouvido.py, app.py, mac/**, requirements.txt, recursos/**, empacotar/**, ferramentas/**, .github/workflows/executaveis.yml]
   workflow_dispatch:
 
 permissions:
@@ -57,8 +57,42 @@ jobs:
           name: linux
           path: saida/*
 
+  mac:
+    strategy:
+      matrix:
+        include:
+          - os: macos-14
+            nome: Ouvido-mac-apple
+          - os: macos-15-intel
+            nome: Ouvido-mac-intel
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt pyinstaller certifi pillow
+      - run: python -m unittest
+      - run: swiftc -O -target "$(uname -m)-apple-macos13.0" mac/captura.swift -o captura-mac
+      - run: pyinstaller --windowed --name Ouvido --icon recursos/ouvido.png --osx-bundle-identifier com.mariabrito.ouvido --add-data "recursos:recursos" --add-binary "captura-mac:." --runtime-hook ferramentas/certificados.py --hidden-import certifi --collect-data certifi app.py
+      - name: Assina (sem certificado da Apple) e confere
+        run: |
+          codesign --force --deep --sign - dist/Ouvido.app
+          dist/Ouvido.app/Contents/MacOS/Ouvido --autoteste
+          test -x dist/Ouvido.app/Contents/Frameworks/captura-mac
+      - name: Monta o .dmg
+        run: |
+          mkdir -p dmg saida
+          cp -R dist/Ouvido.app dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname Ouvido -srcfolder dmg -ov -format UDZO "saida/${{ matrix.nome }}.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.nome }}
+          path: saida/*
+
   publicar:
-    needs: [windows, linux]
+    needs: [windows, linux, mac]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -71,6 +105,6 @@ jobs:
           gh release create "v1.0.${{ github.run_number }}" saida/*
           --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest
           --title "Ouvido 1.0.${{ github.run_number }}"
-          --notes "Instalador para Windows e pacotes .rpm e .deb para Linux."
+          --notes "Instalador para Windows, .dmg para macOS e pacotes .rpm e .deb para Linux."
         env:
           GH_TOKEN: ${{ github.token }}

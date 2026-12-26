@@ -215,24 +215,77 @@ def para_mono(pcm, canais):
     return array.array("h", ((e + d) // 2 for e, d in pares)).tobytes()
 
 
-class CapturaWindows:
+class CapturaComPrazo:
+    """Base para capturas que recebem o áudio em blocos, num buffer."""
+
+    def __init__(self):
+        self.dados = bytearray()
+        self.chegou = threading.Condition()
+
+    def guardar(self, bloco):
+        with self.chegou:
+            self.dados += bloco
+            self.chegou.notify()
+
+    def ler(self, tamanho):
+        # sem nada tocando o sistema pode não entregar áudio: espera o tempo e completa com silêncio
+        prazo = time.monotonic() + tamanho / (self.taxa * 2) + 0.5
+        with self.chegou:
+            while len(self.dados) < tamanho and (resto := prazo - time.monotonic()) > 0:
+                self.chegou.wait(resto)
+            trecho = bytes(self.dados[:tamanho])
+            del self.dados[:tamanho]
+        return trecho.ljust(tamanho, b"\0")
+
+
+class CapturaMac(CapturaComPrazo):
+    """Som do sistema pelo ajudante em Swift (ScreenCaptureKit)."""
+
+    taxa = 48000
+
+    def __init__(self, comando=None):
+        super().__init__()
+        self.processo = subprocess.Popen(
+            comando or [str(PASTA / "captura-mac")], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.leitor = threading.Thread(target=self.receber, daemon=True)
+        self.leitor.start()
+
+    def receber(self):
+        while bloco := self.processo.stdout.read1(65536):
+            self.guardar(bloco)
+
+    def ler(self, tamanho):
+        trecho = super().ler(tamanho)
+        if self.processo.poll() not in (None, 0):
+            motivo = self.processo.stderr.read().decode("utf-8", "replace").strip()
+            raise RuntimeError(
+                "O macOS não deixou capturar o som. Libere o Ouvido em Ajustes do Sistema > "
+                f"Privacidade e Segurança > Gravação de Tela e Áudio do Sistema. ({motivo})")
+        return trecho
+
+    def fechar(self):
+        self.processo.kill()
+        self.processo.wait()
+        self.leitor.join(timeout=2)
+        self.processo.stdout.close()
+        self.processo.stderr.close()
+
+
+class CapturaWindows(CapturaComPrazo):
     """Loopback WASAPI: o que sai no dispositivo de som padrão."""
 
     def __init__(self):
         import pyaudiowpatch as pyaudio
 
+        super().__init__()
         self.audio = pyaudio.PyAudio()
         try:
             saida = self.audio.get_default_wasapi_loopback()
             self.taxa = int(saida["defaultSampleRate"])
             self.canais = saida["maxInputChannels"]
-            self.dados = bytearray()
-            self.chegou = threading.Condition()
 
             def receber(bloco, quadros, tempo, estado):
-                with self.chegou:
-                    self.dados += para_mono(bloco, self.canais)
-                    self.chegou.notify()
+                self.guardar(para_mono(bloco, self.canais))
                 return (None, pyaudio.paContinue)
 
             self.fluxo = self.audio.open(
@@ -243,16 +296,6 @@ class CapturaWindows:
             self.audio.terminate()
             raise RuntimeError(f"Não consegui capturar o som do Windows ({erro}).") from erro
 
-    def ler(self, tamanho):
-        # sem nada tocando o Windows não entrega áudio: espera o tempo e completa com silêncio
-        prazo = time.monotonic() + tamanho / (self.taxa * 2) + 0.5
-        with self.chegou:
-            while len(self.dados) < tamanho and (resto := prazo - time.monotonic()) > 0:
-                self.chegou.wait(resto)
-            trecho = bytes(self.dados[:tamanho])
-            del self.dados[:tamanho]
-        return trecho.ljust(tamanho, b"\0")
-
     def fechar(self):
         self.fluxo.stop_stream()
         self.fluxo.close()
@@ -260,7 +303,9 @@ class CapturaWindows:
 
 
 def abrir_captura():
-    return CapturaWindows() if sys.platform == "win32" else CapturaLinux()
+    if sys.platform == "win32":
+        return CapturaWindows()
+    return CapturaMac() if sys.platform == "darwin" else CapturaLinux()
 
 
 def identificar(usar_ia=True):

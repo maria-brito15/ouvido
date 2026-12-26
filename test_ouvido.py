@@ -2,7 +2,7 @@ import array
 import io
 import json
 import os
-import threading
+import sys
 import unittest
 from unittest import mock
 
@@ -78,8 +78,27 @@ class Windows(unittest.TestCase):
 
     def test_sem_audio_completa_com_silencio(self):
         captura = ouvido.CapturaWindows.__new__(ouvido.CapturaWindows)
-        captura.taxa, captura.dados, captura.chegou = 100, bytearray(b"ab"), threading.Condition()
+        ouvido.CapturaComPrazo.__init__(captura)
+        captura.taxa = 100
+        captura.guardar(b"ab")
         self.assertEqual(captura.ler(6), b"ab\0\0\0\0")
+
+
+class Mac(unittest.TestCase):
+    def capturar(self, codigo):
+        captura = ouvido.CapturaMac([sys.executable, "-c", codigo])
+        self.addCleanup(captura.fechar)
+        captura.processo.wait(timeout=10) if "exit" in codigo else None
+        captura.leitor.join(timeout=1)
+        return captura
+
+    def test_le_o_que_o_ajudante_escreve(self):
+        self.assertEqual(self.capturar("print('abcd', end='')").ler(4), b"abcd")
+
+    def test_permissao_negada_vira_mensagem(self):
+        captura = self.capturar("import sys; sys.stderr.write('negado'); sys.exit(1)")
+        with self.assertRaisesRegex(RuntimeError, "Ajustes do Sistema.*negado"):
+            captura.ler(4)
 
 
 class PlanoB(unittest.TestCase):
