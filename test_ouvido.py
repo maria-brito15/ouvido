@@ -17,18 +17,23 @@ def pcm(valor, segundos=ouvido.ETAPAS[-1]):
 
 
 class Captura:
+    taxa = ouvido.TAXA
+
     def __init__(self, dados):
-        self.stdout = io.BytesIO(dados)
+        self.fluxo = io.BytesIO(dados)
 
-    def kill(self):
-        pass
+    def ler(self, tamanho):
+        dados = self.fluxo.read(tamanho)
+        if len(dados) < tamanho:
+            raise RuntimeError("A captura de áudio parou.")
+        return dados
 
-    def wait(self):
+    def fechar(self):
         pass
 
 
 def rodar(dados, shazam):
-    with mock.patch("subprocess.Popen", return_value=Captura(dados)), \
+    with mock.patch.object(ouvido, "abrir_captura", return_value=Captura(dados)), \
          mock.patch.object(ouvido, "shazam", shazam):
         return ouvido.identificar()
 
@@ -52,7 +57,7 @@ class Identificar(unittest.TestCase):
 
     def test_modo_jogo_nao_chama_a_ia(self):
         with mock.patch.object(ouvido, "plano_b") as ia, \
-             mock.patch("subprocess.Popen", return_value=Captura(pcm(5000))), \
+             mock.patch.object(ouvido, "abrir_captura", return_value=Captura(pcm(5000))), \
              mock.patch.object(ouvido, "shazam", mock.AsyncMock(return_value=None)):
             self.assertEqual(ouvido.identificar(usar_ia=False)["status"], "nao_encontrado")
         ia.assert_not_called()
@@ -67,6 +72,17 @@ class Identificar(unittest.TestCase):
 
     def test_usa_o_monitor_e_nao_o_microfone(self):
         self.assertIn("--device=@DEFAULT_MONITOR@", ouvido.CAPTURA)
+
+
+class Windows(unittest.TestCase):
+    def test_estereo_vira_mono(self):
+        estereo = array.array("h", [100, 300, -100, -300]).tobytes()
+        self.assertEqual(array.array("h", ouvido.para_mono(estereo, 2)).tolist(), [200, -200])
+
+    def test_sem_audio_completa_com_silencio(self):
+        captura = ouvido.CapturaWindows.__new__(ouvido.CapturaWindows)
+        captura.taxa, captura.dados, captura.chegou = 100, bytearray(b"ab"), threading.Condition()
+        self.assertEqual(captura.ler(6), b"ab\0\0\0\0")
 
 
 class PlanoB(unittest.TestCase):

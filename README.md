@@ -7,6 +7,7 @@
 Um "Shazam" para o PC: identifica a música que está saindo do computador (navegador, player, jogo, vídeo), sem usar o microfone.
 
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-WASAPI-0078D4)
 ![Linux](https://img.shields.io/badge/Linux-PipeWire%20%7C%20PulseAudio-FCC624?logo=linux&logoColor=black)
 ![Gemini](https://img.shields.io/badge/IA-Gemini-8E75B2?logo=googlegemini&logoColor=white)
 
@@ -37,7 +38,7 @@ Um "Shazam" para o PC: identifica a música que está saindo do computador (nave
 | Camada | Escolha |
 |---|---|
 | Linguagem | Python 3 (servidor HTTP da biblioteca padrão) |
-| Captura de áudio | `parec` (monitor da saída de som) |
+| Captura de áudio | `parec` no Linux, WASAPI loopback (`PyAudioWPatch`) no Windows |
 | Reconhecimento | `shazamio` (API não oficial do Shazam) |
 | IA | Gemini, via REST |
 | Web scraping | índice de busca do letras.mus.br |
@@ -46,7 +47,15 @@ Um "Shazam" para o PC: identifica a música que está saindo do computador (nave
 
 ## Como executar
 
-Precisa de Linux com PipeWire ou PulseAudio, `parec` e Python 3.
+### Windows
+
+1. Instale o [Python](https://www.python.org/downloads/) 3.11 ou mais novo.
+2. Baixe o projeto e extraia.
+3. Dê dois cliques em `abrir.bat`.
+
+### Linux
+
+Precisa de PipeWire ou PulseAudio, `parec` e Python 3.
 
 ```bash
 git clone https://github.com/maria-brito15/ouvido.git
@@ -70,6 +79,7 @@ Testes, depois de rodar o `./abrir.sh` uma vez:
 ouvido.py          captura, reconhecimento, plano B e servidor local
 index.html         interface
 test_ouvido.py     testes
+abrir.bat          abre no Windows
 abrir.sh           prepara o ambiente e abre o app
 instalar-atalho.sh atalho no menu de aplicativos
 CRITERIOS.md       critérios de aceite
@@ -89,7 +99,7 @@ O som captado é **tudo** que sai do PC, inclusive chamadas. O Shazam recebe uma
 
 ## Limitações
 
-- Só Linux.
+- No Windows a captura ainda não foi testada em um PC com som.
 - Só escuta a saída de som padrão.
 - Shazam e letras.mus.br podem mudar e quebrar sem aviso.
 - Música autoral, ao vivo, cover ou instrumental pode não ser identificada.

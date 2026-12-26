@@ -1,0 +1,32 @@
+name: Testes
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v
+      - name: Consulta o Shazam com ruído
+        run: python -c "import asyncio, os, ouvido; print(asyncio.run(ouvido.shazam(ouvido.para_wav(os.urandom(384000)))))"
+      - name: Abre pelo abrir.bat
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process cmd -ArgumentList '/c', 'abrir.bat --sem-navegador'
+          foreach ($i in 1..60) {
+            Start-Sleep 3
+            try { Invoke-RestMethod http://127.0.0.1:8765/api/estado; exit 0 } catch {}
+          }
+          exit 1

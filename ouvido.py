@@ -11,6 +11,7 @@ import os
 import subprocess
 import sys
 import threading
+import time
 import urllib.parse
 import urllib.request
 import wave
@@ -35,7 +36,7 @@ CAPTURA = [
 def carregar_env(caminho=PASTA / ".env"):
     if not caminho.exists():
         return
-    for linha in caminho.read_text(encoding="utf-8").splitlines():
+    for linha in caminho.read_text(encoding="utf-8-sig").splitlines():
         nome, sep, valor = linha.strip().partition("=")
         if sep and not nome.startswith("#"):
             os.environ.setdefault(nome.strip(), valor.strip().strip("\"'"))
@@ -46,7 +47,7 @@ def pico(pcm):
     return max(map(abs, amostras), default=0)
 
 
-def para_wav(pcm):
+def para_wav(pcm, taxa=TAXA):
     """Empacota em WAV, aumentando o volume de trechos baixos."""
     amostras = array.array("h", pcm[: len(pcm) // 2 * 2])
     ganho = 29000 / max(pico(pcm), 1)
@@ -56,7 +57,7 @@ def para_wav(pcm):
     with wave.open(saida, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
-        w.setframerate(TAXA)
+        w.setframerate(taxa)
         w.writeframes(amostras.tobytes())
     return saida.getvalue()
 
@@ -177,32 +178,102 @@ def plano_b(wav):
     }
 
 
-def ler_exato(fluxo, tamanho):
-    dados = fluxo.read(tamanho)
-    if len(dados) < tamanho:
-        raise RuntimeError("A captura de áudio parou. Confira se o 'parec' funciona.")
-    return dados
+class CapturaLinux:
+    """Monitor da saída de som padrão, via parec."""
+
+    taxa = TAXA
+
+    def __init__(self):
+        self.processo = subprocess.Popen(CAPTURA, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        # se o parec travar sem entregar áudio, encerra para a leitura não ficar presa
+        self.vigia = threading.Timer(ETAPAS[-1] + 120, self.processo.kill)
+        self.vigia.start()
+
+    def ler(self, tamanho):
+        dados = self.processo.stdout.read(tamanho)
+        if len(dados) < tamanho:
+            raise RuntimeError("A captura de áudio parou. Confira se o 'parec' funciona.")
+        return dados
+
+    def fechar(self):
+        self.vigia.cancel()
+        self.processo.kill()
+        self.processo.wait()
+
+
+def para_mono(pcm, canais):
+    if canais == 1:
+        return pcm
+    amostras = array.array("h", pcm)
+    pares = zip(amostras[0::canais], amostras[1::canais])
+    return array.array("h", ((e + d) // 2 for e, d in pares)).tobytes()
+
+
+class CapturaWindows:
+    """Loopback WASAPI: o que sai no dispositivo de som padrão."""
+
+    def __init__(self):
+        import pyaudiowpatch as pyaudio
+
+        self.audio = pyaudio.PyAudio()
+        try:
+            saida = self.audio.get_default_wasapi_loopback()
+            self.taxa = int(saida["defaultSampleRate"])
+            self.canais = saida["maxInputChannels"]
+            self.dados = bytearray()
+            self.chegou = threading.Condition()
+
+            def receber(bloco, quadros, tempo, estado):
+                with self.chegou:
+                    self.dados += para_mono(bloco, self.canais)
+                    self.chegou.notify()
+                return (None, pyaudio.paContinue)
+
+            self.fluxo = self.audio.open(
+                format=pyaudio.paInt16, channels=self.canais, rate=self.taxa,
+                input=True, input_device_index=saida["index"], stream_callback=receber,
+            )
+        except Exception as erro:
+            self.audio.terminate()
+            raise RuntimeError(f"Não consegui capturar o som do Windows ({erro}).") from erro
+
+    def ler(self, tamanho):
+        # sem nada tocando o Windows não entrega áudio: espera o tempo e completa com silêncio
+        prazo = time.monotonic() + tamanho / (self.taxa * 2) + 0.5
+        with self.chegou:
+            while len(self.dados) < tamanho and (resto := prazo - time.monotonic()) > 0:
+                self.chegou.wait(resto)
+            trecho = bytes(self.dados[:tamanho])
+            del self.dados[:tamanho]
+        return trecho.ljust(tamanho, b"\0")
+
+    def fechar(self):
+        self.fluxo.stop_stream()
+        self.fluxo.close()
+        self.audio.terminate()
+
+
+def abrir_captura():
+    return CapturaWindows() if sys.platform == "win32" else CapturaLinux()
 
 
 def identificar(usar_ia=True):
     gravado = b""
     ouviu_som = False
     falha = None
-    captura = subprocess.Popen(CAPTURA, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-    # se o parec travar sem entregar áudio, encerra para a leitura não ficar presa
-    vigia = threading.Timer(ETAPAS[-1] + 120, captura.kill)
-    vigia.start()
+    captura = abrir_captura()
+    segundo = captura.taxa * 2  # bytes por segundo
     try:
         for segundos in ETAPAS:
-            gravado += ler_exato(captura.stdout, segundos * TAXA * 2 - len(gravado))
-            trecho = gravado[-JANELA * TAXA * 2 :]
+            gravado += captura.ler(segundos * segundo - len(gravado))
+            trecho = gravado[-JANELA * segundo :]
             if pico(trecho) < PICO_SILENCIO:
                 if not ouviu_som:
                     break
                 continue
             ouviu_som = True
             try:
-                faixa = asyncio.run(shazam(para_wav(trecho)))
+                faixa = asyncio.run(shazam(para_wav(trecho, captura.taxa)))
             except Exception as erro:
                 logging.warning("Shazam falhou: %r", erro)
                 falha = erro
@@ -211,15 +282,13 @@ def identificar(usar_ia=True):
             if faixa:
                 return {"status": "encontrado", "faixa": faixa}
     finally:
-        vigia.cancel()
-        captura.kill()
-        captura.wait()
+        captura.fechar()
 
     if not ouviu_som:
         return {"status": "silencio",
                 "mensagem": "Não tem nada tocando na saída de som padrão do PC."}
     if usar_ia:
-        resultado = plano_b(para_wav(gravado[-JANELA * TAXA * 2 :]))
+        resultado = plano_b(para_wav(gravado[-JANELA * segundo :], captura.taxa))
     else:
         resultado = {"status": "nao_encontrado", "mensagem": "Ainda não reconheci."}
     if falha and resultado["status"] == "nao_encontrado":
@@ -228,6 +297,11 @@ def identificar(usar_ia=True):
 
 
 OCUPADO = threading.Lock()
+
+
+class Servidor(ThreadingHTTPServer):
+    # no Windows, reutilizar o endereço deixaria abrir duas cópias na mesma porta
+    allow_reuse_address = sys.platform != "win32"
 
 
 class Pagina(BaseHTTPRequestHandler):
@@ -277,6 +351,8 @@ class Pagina(BaseHTTPRequestHandler):
 
 
 def main():
+    if sys.stdout and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # títulos em japonês no Windows
     carregar_env()
     logging.basicConfig(format="%(message)s")
     for ruidoso in ("asyncio", "aiohttp_retry"):
@@ -286,7 +362,7 @@ def main():
         return
     endereco = f"http://127.0.0.1:{PORTA}"
     try:
-        servidor = ThreadingHTTPServer(("127.0.0.1", PORTA), Pagina)
+        servidor = Servidor(("127.0.0.1", PORTA), Pagina)
     except OSError:
         print(f"A porta {PORTA} está em uso. O Ouvido já está aberto? {endereco}")
         webbrowser.open(endereco)

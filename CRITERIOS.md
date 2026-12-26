@@ -15,3 +15,8 @@ Estado atual: não existe software; o Shazam (shazamio) instala no Python 3.15 e
 
 - AC-009: no modo jogo o app escuta em ciclos e notifica só quando a música muda.
 - AC-010: no modo jogo nenhum áudio é enviado à IA.
+
+## Windows
+
+- AC-011: no Windows, `abrir.bat` prepara o ambiente e abre o app.
+- AC-012: no Windows, o app capta a saída de som padrão (loopback), não o microfone.

@@ -7,6 +7,7 @@
 A "Shazam" for the PC: identifies the music coming out of your computer (browser, player, game, video), without using the microphone. The interface is in Portuguese.
 
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-WASAPI-0078D4)
 ![Linux](https://img.shields.io/badge/Linux-PipeWire%20%7C%20PulseAudio-FCC624?logo=linux&logoColor=black)
 ![Gemini](https://img.shields.io/badge/IA-Gemini-8E75B2?logo=googlegemini&logoColor=white)
 
@@ -37,7 +38,7 @@ A "Shazam" for the PC: identifies the music coming out of your computer (browser
 | Layer | Choice |
 |---|---|
 | Language | Python 3 (standard library HTTP server) |
-| Audio capture | `parec` (output monitor) |
+| Audio capture | `parec` on Linux, WASAPI loopback (`PyAudioWPatch`) on Windows |
 | Recognition | `shazamio` (unofficial Shazam API) |
 | AI | Gemini, over REST |
 | Web scraping | letras.mus.br search index |
@@ -46,7 +47,15 @@ A "Shazam" for the PC: identifies the music coming out of your computer (browser
 
 ## How to run
 
-Requires Linux with PipeWire or PulseAudio, `parec` and Python 3.
+### Windows
+
+1. Install [Python](https://www.python.org/downloads/) 3.11 or newer.
+2. Download the project and extract it.
+3. Double-click `abrir.bat`.
+
+### Linux
+
+Requires PipeWire or PulseAudio, `parec` and Python 3.
 
 ```bash
 git clone https://github.com/maria-brito15/ouvido.git
@@ -70,6 +79,7 @@ Tests, after running `./abrir.sh` once:
 ouvido.py          capture, recognition, fallback and local server
 index.html         interface
 test_ouvido.py     tests
+abrir.bat          opens on Windows
 abrir.sh           sets up the environment and opens the app
 instalar-atalho.sh application menu shortcut
 CRITERIOS.md       acceptance criteria (in Portuguese)
@@ -89,7 +99,7 @@ The captured sound is **everything** the PC plays, including calls. Shazam recei
 
 ## Limitations
 
-- Linux only.
+- On Windows, capture has not been tested yet on a PC with sound.
 - Only listens to the default output.
 - Shazam and letras.mus.br may change and break without notice.
 - Original, live, cover or instrumental music may not be identified.
