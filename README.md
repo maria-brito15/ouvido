@@ -2,6 +2,8 @@
 
 [Português](README.md) · [English](README.en.md)
 
+**[Baixar](https://maria-brito15.github.io/ouvido/)**
+
 Um "Shazam" para o PC: identifica a música que está saindo do computador (navegador, player, jogo, vídeo), sem usar o microfone.
 
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
@@ -27,6 +29,7 @@ Um "Shazam" para o PC: identifica a música que está saindo do computador (nave
 - Plano B opcional: o Gemini ouve o trecho e o letras.mus.br é consultado (marcado como palpite)
 - Avisa quando não há nada tocando, sem consultar serviços externos
 - Histórico da sessão
+- Modo jogo: escuta sozinho e notifica quando a música muda (pensado para descobrir a música de cada área no Genshin Impact)
 - Interface no navegador ou só no terminal
 
 ## Tecnologias
@@ -76,7 +79,7 @@ CRITERIOS.md       critérios de aceite
 
 - **Gemini como IA:** a API do Claude não aceita áudio como entrada.
 - **Interface no navegador:** dispensa instalar o Tkinter ou um framework de desktop.
-- **Tentativas progressivas:** consulta o Shazam aos 6, 11 e 18 segundos, para responder cedo quando dá.
+- **Tentativas progressivas:** consulta o Shazam aos 6, 11, 18, 27 e 36 segundos, para responder cedo quando dá.
 - **Servidor só local:** confere o cabeçalho `Host` e exige um cabeçalho próprio, para outros sites não mandarem o app escutar.
 - **Áudio só na memória:** nada é gravado em disco.
 
@@ -90,7 +93,7 @@ O som captado é **tudo** que sai do PC, inclusive chamadas. O Shazam recebe uma
 - Só escuta a saída de som padrão.
 - Shazam e letras.mus.br podem mudar e quebrar sem aviso.
 - Música autoral, ao vivo, cover ou instrumental pode não ser identificada.
-- O plano B com o Gemini só foi testado com respostas simuladas.
+- O Gemini raramente sabe o nome de música instrumental; quem acerta é o Shazam.
 
 ---
 

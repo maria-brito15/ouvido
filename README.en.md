@@ -2,6 +2,8 @@
 
 [Português](README.md) · [English](README.en.md)
 
+**[Download](https://maria-brito15.github.io/ouvido/)**
+
 A "Shazam" for the PC: identifies the music coming out of your computer (browser, player, game, video), without using the microphone. The interface is in Portuguese.
 
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
@@ -27,6 +29,7 @@ A "Shazam" for the PC: identifies the music coming out of your computer (browser
 - Optional fallback: Gemini listens to the clip and letras.mus.br is searched (labelled as a guess)
 - Says when nothing is playing, without calling external services
 - Session history
+- Game mode: listens on its own and notifies when the music changes (made for finding each area's music in Genshin Impact)
 - Browser interface or terminal only
 
 ## Tech stack
@@ -76,7 +79,7 @@ CRITERIOS.md       acceptance criteria (in Portuguese)
 
 - **Gemini as the AI:** the Claude API does not accept audio input.
 - **Browser interface:** no need to install Tkinter or a desktop framework.
-- **Progressive attempts:** Shazam is queried at 6, 11 and 18 seconds, to answer early when possible.
+- **Progressive attempts:** Shazam is queried at 6, 11, 18, 27 and 36 seconds, to answer early when possible.
 - **Local-only server:** checks the `Host` header and requires a custom header, so other websites cannot make the app listen.
 - **Audio in memory only:** nothing is written to disk.
 
@@ -90,7 +93,7 @@ The captured sound is **everything** the PC plays, including calls. Shazam recei
 - Only listens to the default output.
 - Shazam and letras.mus.br may change and break without notice.
 - Original, live, cover or instrumental music may not be identified.
-- The Gemini fallback has only been tested with simulated responses.
+- Gemini rarely knows the name of instrumental music; Shazam is what gets it right.
 
 ---
 

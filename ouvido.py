@@ -22,7 +22,7 @@ from shazamio import Shazam
 
 PASTA = Path(__file__).resolve().parent
 TAXA = 16000
-ETAPAS = (6, 11, 18)  # segundos gravados antes de cada tentativa
+ETAPAS = (6, 11, 18, 27, 36)  # segundos gravados antes de cada tentativa
 JANELA = 12
 PICO_SILENCIO = 60  # amostras de 16 bits
 PORTA = int(os.environ.get("OUVIDO_PORTA", "8765"))
@@ -127,7 +127,7 @@ PERGUNTA = (
 
 
 def perguntar_ia(wav, chave):
-    modelo = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
+    modelo = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
     corpo = {
         "contents": [{"parts": [
             {"text": PERGUNTA},
@@ -139,6 +139,7 @@ def perguntar_ia(wav, chave):
         f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(modelo)}:generateContent",
         dados=json.dumps(corpo).encode(),
         cabecalhos={"Content-Type": "application/json", "x-goog-api-key": chave},
+        prazo=30,
     )
     partes = json.loads(texto)["candidates"][0]["content"]["parts"]
     return json.loads("".join(p.get("text", "") for p in partes))
@@ -183,7 +184,7 @@ def ler_exato(fluxo, tamanho):
     return dados
 
 
-def identificar():
+def identificar(usar_ia=True):
     gravado = b""
     ouviu_som = False
     falha = None
@@ -217,7 +218,10 @@ def identificar():
     if not ouviu_som:
         return {"status": "silencio",
                 "mensagem": "Não tem nada tocando na saída de som padrão do PC."}
-    resultado = plano_b(para_wav(gravado[-JANELA * TAXA * 2 :]))
+    if usar_ia:
+        resultado = plano_b(para_wav(gravado[-JANELA * TAXA * 2 :]))
+    else:
+        resultado = {"status": "nao_encontrado", "mensagem": "Ainda não reconheci."}
     if falha and resultado["status"] == "nao_encontrado":
         return {"status": "erro", "mensagem": "Não consegui falar com o Shazam. Confira a internet."}
     return resultado
@@ -255,12 +259,12 @@ class Pagina(BaseHTTPRequestHandler):
         # o cabeçalho próprio impede que outro site mande o app escutar
         if not self.host_local() or self.headers.get("X-Ouvido") != "1":
             return self.responder(403, {"mensagem": "recusado"})
-        if self.path != "/api/identificar":
+        if self.path not in ("/api/identificar", "/api/identificar?ia=0"):
             return self.responder(404, {"mensagem": "não existe"})
         if not OCUPADO.acquire(blocking=False):
             return self.responder(409, {"status": "erro", "mensagem": "Já estou escutando."})
         try:
-            resultado = identificar()
+            resultado = identificar(usar_ia="?" not in self.path)
         except Exception as erro:
             logging.warning("falha: %r", erro)
             resultado = {"status": "erro", "mensagem": str(erro)}

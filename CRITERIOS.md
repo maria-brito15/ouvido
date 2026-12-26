@@ -10,3 +10,8 @@ Estado atual: não existe software; o Shazam (shazamio) instala no Python 3.15 e
 - AC-006: falha de rede ou de serviço vira mensagem legível; o app continua utilizável.
 - AC-007: o servidor só atende o próprio PC e recusa pedidos vindos de outros sites.
 - AC-008: o áudio não é gravado em disco.
+
+## Uso no Genshin Impact
+
+- AC-009: no modo jogo o app escuta em ciclos e notifica só quando a música muda.
+- AC-010: no modo jogo nenhum áudio é enviado à IA.

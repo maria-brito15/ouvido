@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ouvido — que música é essa?</title>
+<meta name="description" content="Identifica a música que está tocando no seu PC com Linux. Baixe a versão mais recente.">
+<style>
+  :root { color-scheme: dark; --texto: #f6f1ff; --suave: #bdb3d9; --rosa: #ff7ac6; --lilas: #9d7bff; --ouro: #ffd98a; --vidro: #ffffff0f; --borda: #ffffff1f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--texto); font: 16px/1.6 "Quicksand", "Nunito", system-ui, sans-serif;
+    background: radial-gradient(60rem 40rem at 10% -10%, #5b2b8c99, transparent 60%), radial-gradient(50rem 35rem at 110% 20%, #a3246a66, transparent 60%), #100c1f; }
+  section + section { margin-top: 1rem; }
+  main { max-width: 38rem; margin: 0 auto; padding: 3rem 1.1rem; text-align: center; }
+  h1 { margin: 0; font-size: clamp(2.8rem, 12vw, 4rem); line-height: 1.1; background: linear-gradient(90deg, var(--ouro), var(--rosa), var(--lilas)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h2 { margin-top: 2.5rem; font-size: 1.3rem; }
+  .lema { color: var(--suave); font-size: 1.1rem; }
+  .botao { display: inline-block; padding: .9rem 2rem; border-radius: 99px; background: linear-gradient(135deg, var(--rosa), #7b4dff); color: #fff; font-weight: 800; font-size: 1.15rem; text-decoration: none; box-shadow: 0 1rem 2.5rem #7b4dff66; }
+  a { color: var(--lilas); }
+  a:focus-visible { outline: 3px solid var(--ouro); outline-offset: 4px; }
+  img { max-width: 100%; height: auto; border-radius: 1.4rem; border: 1px solid var(--borda); margin-top: 2rem; }
+  .cartao { text-align: left; padding: .5rem 1.4rem 1rem; border: 1px solid var(--borda); border-radius: 1.4rem; background: var(--vidro); }
+  pre { overflow-x: auto; padding: 1rem; border-radius: .9rem; background: #0007; }
+  small, footer { color: var(--suave); }
+  footer { margin-top: 3rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ouvido</h1>
+  <p class="lema">Identifica a música que está tocando no seu PC, em qualquer programa, sem microfone.</p>
+  <p><a class="botao" href="https://github.com/maria-brito15/ouvido/archive/refs/heads/main.zip">Baixar para Linux</a></p>
+  <small>Sempre a versão mais recente · precisa de Python 3 e PipeWire ou PulseAudio</small>
+  <img src="tela.png" width="760" height="1040" alt="Tela do Ouvido mostrando uma música identificada">
+  <section class="cartao">
+    <h2>Como usar</h2>
+    <ol>
+      <li>Baixe e extraia o arquivo.</li>
+      <li>Abra o terminal na pasta <code>ouvido-main</code>.</li>
+      <li>Rode o comando abaixo. Na primeira vez ele instala o que falta.</li>
+    </ol>
+    <pre><code>bash abrir.sh</code></pre>
+    <p>Para colocar no menu de aplicativos: <code>bash instalar-atalho.sh</code>. Para atualizar, baixe de novo.</p>
+  </section>
+  <section class="cartao">
+    <h2>Para Genshin Impact</h2>
+    <p>Ligue o <b>modo jogo</b> e explore: a cada música nova chega uma notificação. Reduzir o volume de efeitos e vozes no jogo ajuda.</p>
+  </section>
+  <section class="cartao">
+    <h2>IA (opcional)</h2>
+    <p>Se o Shazam não reconhecer, o Gemini pode tentar um palpite. Crie sua chave no <a href="https://aistudio.google.com/apikey">Google AI Studio</a>, copie <code>.env.exemplo</code> para <code>.env</code> e preencha.</p>
+    <p><small>O app capta tudo que o PC toca, inclusive chamadas. O Shazam recebe uma impressão sonora; com a IA ligada, o Google recebe o áudio.</small></p>
+  </section>
+  <footer><a href="https://github.com/maria-brito15/ouvido">Código no GitHub</a> · Desenvolvido por <a href="https://mariabdev.netlify.app/">Maria Brito</a></footer>
+</main>
+</body>
+</html>

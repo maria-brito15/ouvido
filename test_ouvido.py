@@ -12,7 +12,7 @@ from unittest import mock
 import ouvido
 
 
-def pcm(valor, segundos=18):
+def pcm(valor, segundos=ouvido.ETAPAS[-1]):
     return array.array("h", [valor, -valor] * (segundos * ouvido.TAXA // 2)).tobytes()
 
 
@@ -49,6 +49,13 @@ class Identificar(unittest.TestCase):
         r = rodar(pcm(5000), mock.AsyncMock(return_value=None))
         self.assertEqual(r["status"], "nao_encontrado")
         self.assertIn("desligada", r["mensagem"])
+
+    def test_modo_jogo_nao_chama_a_ia(self):
+        with mock.patch.object(ouvido, "plano_b") as ia, \
+             mock.patch("subprocess.Popen", return_value=Captura(pcm(5000))), \
+             mock.patch.object(ouvido, "shazam", mock.AsyncMock(return_value=None)):
+            self.assertEqual(ouvido.identificar(usar_ia=False)["status"], "nao_encontrado")
+        ia.assert_not_called()
 
     def test_rede_fora(self):
         r = rodar(pcm(5000), mock.AsyncMock(side_effect=OSError("sem rede")))
