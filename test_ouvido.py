@@ -125,7 +125,7 @@ class Servidor(unittest.TestCase):
                 with self.assertRaises(urllib.error.HTTPError) as erro:
                     urllib.request.urlopen(pedido, timeout=5)
                 self.assertEqual(erro.exception.code, 403)
-            with urllib.request.urlopen(url + "/", timeout=5) as r:
+            with urllib.request.urlopen(url + "/?t=123", timeout=5) as r:
                 self.assertIn(b"Ouvido", r.read())
         finally:
             servidor.shutdown()

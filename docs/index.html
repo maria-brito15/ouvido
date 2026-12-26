@@ -2,6 +2,16 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>
+  // endereço com horário atual (?t=...) para o navegador não mostrar uma versão antiga
+  (() => {
+    const url = new URL(location.href), agora = Date.now();
+    if (agora - Number(url.searchParams.get("t")) > 60000 || !url.searchParams.has("t")) {
+      url.searchParams.set("t", agora);
+      location.replace(url);
+    }
+  })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ouvido — que música é essa?</title>
 <meta name="description" content="Identifica a música que está tocando no seu PC com Linux. Baixe a versão mais recente.">
@@ -50,5 +60,12 @@
   </section>
   <footer><a href="https://github.com/maria-brito15/ouvido">Código no GitHub</a> · Desenvolvido por <a href="https://mariabdev.netlify.app/">Maria Brito</a></footer>
 </main>
+<script>
+  // a captura de tela e o arquivo para baixar também vêm sempre novos
+  for (const e of document.querySelectorAll('img[src="tela.png"], a.botao')) {
+    const campo = e.tagName === "IMG" ? "src" : "href";
+    e[campo] += "?t=" + Date.now();
+  }
+</script>
 </body>
 </html>

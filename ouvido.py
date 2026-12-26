@@ -325,7 +325,7 @@ class Pagina(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.host_local():
             return self.responder(403, {"mensagem": "recusado"})
-        if self.path == "/":
+        if urllib.parse.urlsplit(self.path).path == "/":
             return self.responder(200, (PASTA / "index.html").read_bytes(), "text/html; charset=utf-8")
         if self.path == "/api/estado":
             return self.responder(200, {"ia": bool(os.environ.get("GEMINI_API_KEY"))})
@@ -363,15 +363,16 @@ def main():
         print(json.dumps(identificar(), ensure_ascii=False, indent=2))
         return
     endereco = f"http://127.0.0.1:{PORTA}"
+    pagina = f"{endereco}/?t={int(time.time())}"  # força o navegador a recarregar
     try:
         servidor = Servidor(("127.0.0.1", PORTA), Pagina)
     except OSError:
         print(f"A porta {PORTA} está em uso. O Ouvido já está aberto? {endereco}")
-        webbrowser.open(endereco)
+        webbrowser.open(pagina)
         return
     print(f"Ouvido em {endereco} (Ctrl+C para sair)")
     if "--sem-navegador" not in sys.argv:
-        webbrowser.open(endereco)
+        webbrowser.open(pagina)
     try:
         servidor.serve_forever()
     except KeyboardInterrupt:
