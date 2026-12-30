@@ -37,6 +37,8 @@ h1 em { font-style: normal; color: var(--link); }
 .botao:hover { border-color: var(--a); }
 .botao.principal { order: -1; background: var(--a); border-color: var(--a); color: #fff; }
 .botao.principal::before { content: "Baixar para "; }
+.botao.cafe { display: inline-block; background: var(--a); border-color: var(--a); color: #fff; }
+.botao.cafe:hover { border-color: var(--texto); }
 .nota { margin-top: 1rem; color: var(--suave); font-size: .86rem; }
 .centro { text-align: center; }
 .moldura { justify-self: center; max-width: 19rem; overflow: hidden; border: 1px solid var(--borda); border-radius: 1rem; box-shadow: 0 1.5rem 3rem #00000026; }

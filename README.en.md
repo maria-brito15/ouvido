@@ -99,3 +99,5 @@ The captured sound is **everything** the PC plays, including calls. Shazam recei
 ---
 
 Developed by [Maria Brito](https://mariabdev.netlify.app/)
+
+If this tool helped you, [buy me a coffee on Ko-fi](https://ko-fi.com/dudapbrt) ☕
