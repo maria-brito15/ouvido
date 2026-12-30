@@ -29,6 +29,14 @@ const agente = navigator.userAgent;
 const so = /mac os/i.test(agente) ? "mac" : /linux/i.test(agente) && !/android/i.test(agente) ? "linux" : "windows";
 document.querySelector(`[data-so="${so}"]`).classList.add("principal");
 
+// todo download mostra junto a opção de doar; o clique segue normal e o arquivo baixa
+for (const link of document.querySelectorAll('a[href*="/releases/latest/download/"]')) {
+  link.addEventListener("click", () => {
+    const janela = document.querySelector("#doar");
+    if (!janela.open) janela.showModal();
+  });
+}
+
 // as capturas de tela vêm sempre novas
 for (const img of document.querySelectorAll(".moldura img")) {
   img.src += "?t=" + Date.now();

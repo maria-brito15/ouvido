@@ -37,6 +37,14 @@ h1 em { font-style: normal; color: var(--link); }
 .botao:hover { border-color: var(--a); }
 .botao.principal { order: -1; background: var(--a); border-color: var(--a); color: #fff; }
 .botao.principal::before { content: "Baixar para "; }
+.botao.cafe { display: inline-block; background: var(--a); border-color: var(--a); color: #fff; }
+.botao.cafe:hover { border-color: var(--texto); }
+#doar { width: min(28rem, calc(100% - 2rem)); margin: auto; padding: 1.8rem; border: 1px solid var(--borda); border-radius: 1rem; background: var(--painel); color: var(--texto); text-align: center; }
+#doar::backdrop { background: #0009; }
+#doar h2 { margin-bottom: .5rem; font-size: 1.3rem; }
+#doar p { color: var(--suave); }
+#doar .acoes { justify-content: center; margin-top: 1.4rem; }
+#doar button { cursor: pointer; font-family: inherit; line-height: inherit; }
 .nota { margin-top: 1rem; color: var(--suave); font-size: .86rem; }
 .centro { text-align: center; }
 .moldura { justify-self: center; max-width: 19rem; overflow: hidden; border: 1px solid var(--borda); border-radius: 1rem; box-shadow: 0 1.5rem 3rem #00000026; }
