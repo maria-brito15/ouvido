@@ -98,6 +98,6 @@ The captured sound is **everything** the PC plays, including calls. Shazam recei
 
 ---
 
-Developed by [Maria Brito](https://dudabrito.netlify.app/)
+Developed by [Duda P. Brito](https://dudabrito.netlify.app/)
 
 If this tool helped you, [buy me a coffee on Ko-fi](https://ko-fi.com/dudapbrt) ☕

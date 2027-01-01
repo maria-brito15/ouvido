@@ -3,7 +3,7 @@
 AppId=ouvido-maria-brito15
 AppName=Ouvido
 AppVersion={#Versao}
-AppPublisher=Maria Brito
+AppPublisher=Duda P. Brito
 DefaultDirName={localappdata}\Programs\Ouvido
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible

@@ -98,6 +98,6 @@ O som captado é **tudo** que sai do PC, inclusive chamadas. O Shazam recebe uma
 
 ---
 
-Desenvolvido por [Maria Brito](https://dudabrito.netlify.app/)
+Desenvolvido por [Duda P. Brito](https://dudabrito.netlify.app/)
 
 Se esta ferramenta te ajudou, [me paga um café no Ko-fi](https://ko-fi.com/dudapbrt) ☕
